@@ -46,14 +46,22 @@
    ========================================================= */
 body[data-app]{
   position:fixed;
-  inset:0;
+  top:0;left:0;right:0;
+  /* 高度只由 --vh 決定（assets/viewport.js 寫入真實可視高度）。
+     同時寫 inset:0 會讓瀏覽器用版面視口撐滿並覆蓋 height，
+     地址欄收合時外殼就會錯位。 */
   height:var(--vh,100dvh);
+  max-height:var(--vh,100dvh);
   overflow:hidden;
 }
 
 html,body{
   margin:0;padding:0;
-  min-height:100%;min-height:100dvh;
+  /* 高度一律用 --vh（由 assets/viewport.js 寫入真實可視高度）。
+     min-height 若用 100dvh，會與 body 的固定高度打架，
+     在 iOS 版面視口較高時把 body 撐高，導致固定元件錯位。 */
+  height:var(--vh,100dvh);
+  overflow:hidden;
   background:var(--bg);color:var(--text);
   font-family:var(--font);
   -webkit-font-smoothing:antialiased;

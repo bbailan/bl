@@ -100,8 +100,13 @@ body{
    ========================================================= */
 .app-shell{
   position:fixed;
-  inset:0;
+  top:0;left:0;right:0;
+  /* 高度完全由 --vh 決定（assets/viewport.js 寫入真實可視高度）。
+     不能同時寫 top/bottom：那會讓瀏覽器用版面視口高度撐滿，
+     覆蓋掉 --vh，地址欄收合時整個外殼就會錯位。
+     所以只給 top（固定上緣），高度交給 height，bottom 留空。 */
   height:var(--vh,100dvh);
+  max-height:var(--vh,100dvh);
   overflow:hidden;
   /* 避免 iOS 橡皮筋效果露出底色 */
   background:var(--bg);
@@ -131,9 +136,18 @@ body{
    ---------------------------------------------------------
    背景延伸到狀態列／劉海後方，內容則避開安全區，
    這樣既不會被時間電量遮住，也不會在橫屏時被劉海切到。
+
+   為什麼用 absolute 而不是 fixed：
+   iOS Safari 的「版面視口」高度 = 可視視口 + 網址列高度。
+   position:fixed 的元素在 iOS 上是相對「版面視口」定位的，
+   當 body 比可視視口高時，底欄會被推到 body 底部，
+   於是跟著內容一起捲動（使用者回報的「底下會能移動上下」）。
+   改成 absolute 並掛在 .app-shell 這個固定外殼內，
+   高度由外殼（overflow:hidden + 固定高）決定，
+   底欄就永遠貼在可視區底部，不受 iOS 視口高度變動影響。
    ========================================================= */
 .topbar{
-  position:fixed;top:0;left:0;right:0;z-index:80;
+  position:absolute;top:0;left:0;right:0;z-index:80;
   height:calc(var(--topbar-h) + var(--safe-t));
   padding-top:var(--safe-t);
   /* 左右安全區（橫屏劉海） */
@@ -698,9 +712,13 @@ body{
 
 /* =========================================================
    底部 Tab Bar
+   ---------------------------------------------------------
+   與頂列同樣改用 absolute，錨定在 .app-shell 外殼底部。
+   這樣底欄不會隨內容捲動（iOS 上 fixed 會相對版面視口定位，
+   導致底欄被 body 高度帶著跑）。
    ========================================================= */
 .tabbar{
-  position:fixed;
+  position:absolute;
   left:0;right:0;bottom:0;z-index:90;
   background:rgba(10,11,17,.92);
   backdrop-filter:saturate(190%) blur(30px);
