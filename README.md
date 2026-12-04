@@ -37,6 +37,7 @@ bl/
 │   ├── auth.js                   認證核心邏輯（資料層 / CAPTCHA / Passkey）
 │   └── config.js                 ★ 前端設定（貼 Supabase URL + publishable key）
 ├── sql/
+│   ├── 004_bootstrap.sql         ★ 一鍵初始化（001+003 合併，可重複執行，建議用這份）
 │   ├── 001_schema.sql            建表 SQL（RLS + GRANT + POLICY）
 │   ├── 002_functions_deploy.sql  Edge Function 部署指令
 │   └── 003_passkey_challenges.sql Passkey challenge 表 + 驗證指令
@@ -48,10 +49,20 @@ bl/
 
 ## ⚠️ 重要：資料現在在哪裡
 
-**開箱即用的版本是「本機模式」。** 資料只存在瀏覽器的 localStorage，
-清除瀏覽資料就會遺失，換裝置看不到。
+**目前狀態：Supabase 已接線（`id/config.js` 已填 Project URL 與 publishable key），
+但資料表與 Edge Function 尚未建立。**
 
-要開通真正的雲端同步，必須完成下面兩件事：
+| 功能 | 現在能不能用 | 缺什麼 |
+|---|---|---|
+| 官網、藍圖文件 | ✅ 可看 | — |
+| 登入頁 UI、Turnstile 元件 | ✅ 可看可用 | — |
+| Email 密碼註冊/登入 | ⚠️ 會打 Supabase，但表還沒建 | 執行 `sql/004_bootstrap.sql` |
+| 機器人驗證「後端」驗證 | ⚠️ 降級為前端驗證並顯示警告 | 部署 `captcha-verify` |
+| Passkey 登入 | ⚠️ 介面可觸發，簽章未驗證 | 部署 `passkey-login` |
+
+未接資料表時，App 會自動降級並在畫面上明確標示，不會假裝成功。
+
+要開通完整功能，依序完成下面四步：
 
 ### 步驟 1：建立 Supabase 專案
 
@@ -62,21 +73,28 @@ bl/
 
 ### 步驟 2：建立資料表
 
-到 **SQL Editor → New query**，依序貼上執行：
+到 **SQL Editor → New query**，貼上並執行：
 
-1. `sql/001_schema.sql`
-2. `sql/003_passkey_challenges.sql`
+**只需要一份：`sql/004_bootstrap.sql`**（已把 001 + 003 合併，可重複執行）
+
+或直接用這個連結複製內容：
+<https://raw.githubusercontent.com/bbailan/bl/main/sql/004_bootstrap.sql>
+
+執行後最下方會列出四張表的 `rowsecurity`，應全為 `t`：
+`profiles` / `passkeys` / `login_events` / `passkey_challenges`
 
 ### 步驟 3：設定前端
 
-打開 `id/config.js`，把值填進去：
+`id/config.js` **已填好**：
 
 ```js
 supabase: {
-  url: 'https://xxxx.supabase.co',
-  publishableKey: 'sb_publishable_xxx'
+  url: 'https://uvrtwknwoodgvywvztgv.supabase.co',
+  publishableKey: 'sb_publishable_vCdG6cedocRh4qxHr01UfQ_wBX_CuAl'
 }
 ```
+
+（這兩個值設計上就是公開的；`service_role` / secret 永遠不放這裡）
 
 ### 步驟 4：部署 Edge Function（機器人驗證 + Passkey）
 
