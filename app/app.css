@@ -43,10 +43,12 @@
   /* 尺寸 */
   --topbar-h:56px;
   --tabbar-h:60px;
-  --safe-t:env(safe-area-inset-top,0px);
-  --safe-b:env(safe-area-inset-bottom,0px);
-  --safe-l:env(safe-area-inset-left,0px);
-  --safe-r:env(safe-area-inset-right,0px);
+  /* 安全區一律引用 app-viewport.css 定義的全域變數，
+     不可在此再呼叫 env()，否則會與頂列／主體的計算重複疊加。 */
+  --safe-t:var(--sat);
+  --safe-b:var(--sab);
+  --safe-l:var(--sal);
+  --safe-r:var(--sar);
   --maxw:1180px;
 
   /* 動態 */
@@ -70,8 +72,6 @@ html{
 body{
   margin:0;
   min-height:100%;
-  padding-left:var(--safe-l);
-  padding-right:var(--safe-r);
   background:var(--bg);
   color:var(--text);
   font-family:var(--font);
@@ -89,12 +89,18 @@ body{
    為什麼要這樣做：
    iOS Safari 的地址欄會在捲動時收合／展開，100vh 跟著改變，
    導致整個版面上下跳動（使用者說的「框架偏移」）。
-   解法：外框鎖死不動，只有內容區捲動，捲動交給 .stage-scroll。
+   解法：外框鎖死不動，只有內容區捲動，捲動交給 .stage。
+
+   安全區處理（重要）：
+   black-translucent 下 viewport 已包含狀態列與 home indicator，
+   所以 .app-shell 必須「完整覆蓋視口」，讓各個固定元件
+   自己去算 --sat / --sab。
+   這裡絕對不能加 padding-top，否則安全區會被算兩次，
+   造成頂列被狀態列遮住、底部多出一條黑邊。
    ========================================================= */
 .app-shell{
   position:fixed;
   inset:0;
-  width:100%;
   height:var(--vh,100dvh);
   overflow:hidden;
   /* 避免 iOS 橡皮筋效果露出底色 */
@@ -122,11 +128,17 @@ body{
 
 /* =========================================================
    頂列
+   ---------------------------------------------------------
+   背景延伸到狀態列／劉海後方，內容則避開安全區，
+   這樣既不會被時間電量遮住，也不會在橫屏時被劉海切到。
    ========================================================= */
 .topbar{
   position:fixed;top:0;left:0;right:0;z-index:80;
   height:calc(var(--topbar-h) + var(--safe-t));
   padding-top:var(--safe-t);
+  /* 左右安全區（橫屏劉海） */
+  padding-left:var(--safe-l);
+  padding-right:var(--safe-r);
   background:rgba(7,8,13,.72);
   backdrop-filter:saturate(190%) blur(28px);
   -webkit-backdrop-filter:saturate(190%) blur(28px);
@@ -294,6 +306,11 @@ body{
   overscroll-behavior-y:contain;
   /* 內容區底色，避免捲動時透出背景層 */
   background:transparent;
+}
+/* 左右安全區（橫屏劉海）：內容避開，但背景層仍延伸到最外側 */
+.stage{
+  padding-left:var(--safe-l);
+  padding-right:var(--safe-r);
 }
 .page{
   animation:pageIn .36s var(--ease-out) both;
@@ -685,20 +702,28 @@ body{
 .tabbar{
   position:fixed;
   left:0;right:0;bottom:0;z-index:90;
-  padding-bottom:var(--safe-b);
-  background:rgba(10,11,17,.82);
+  background:rgba(10,11,17,.92);
   backdrop-filter:saturate(190%) blur(30px);
   -webkit-backdrop-filter:saturate(190%) blur(30px);
   border-top:1px solid var(--line);
 }
+/* 底欄內容區維持玻璃質感，左右避開橫屏劉海 */
 .tabbar-inner{
   max-width:var(--maxw);margin:0 auto;
   height:var(--tabbar-h);
-  padding:0 6px;
+  padding:0 calc(6px + var(--safe-l)) 0 calc(6px + var(--safe-r));
   display:grid;
   grid-auto-flow:column;
   grid-auto-columns:1fr;
   align-items:center;
+}
+/* 底部安全區（home indicator）用與底欄同色的實色帶，
+   避免半透明背景疊在 body 深色上形成一條突兀的「黑邊」。 */
+.tabbar::after{
+  content:"";
+  display:block;
+  height:var(--safe-b);
+  background:#0a0b11;
 }
 .tab{
   appearance:none;border:0;background:transparent;

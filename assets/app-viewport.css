@@ -1,16 +1,27 @@
 /* =========================================================
-   BAILAN · App Shell 視口修正（共用）
+   BAILAN · App Shell 視口與安全區管理（共用）
    ---------------------------------------------------------
-   解決三個問題：
+   解決四個問題：
    1. iOS Safari 雙擊縮放 / 捏合縮放 → 頁面整體放大，看起來像網頁
    2. 地址欄收合讓 100vh 改變 → 內容上下跳動（框架偏移）
    3. 加入主畫面後從 Safari 切換 → 狀態列高度改變，版面位移
+   4. PWA 獨立模式下安全區重複計算 → 頂部被狀態列遮住 + 底部留黑條
 
-   做法：
-   · html/body 用 dvh（動態視口高度）而非 vh
-   · 主體容器固定高度 + 內部捲動，地址欄收合時不重排
-   · 禁用 touch 縮放與文字選取（App 內互動不需要）
-   · safe-area 變數集中定義，並在 App 模式（standalone）下修正頂列
+   ── 安全區的核心觀念 ────────────────────────────────
+   專案採用 apple-mobile-web-app-status-bar-style=black-translucent，
+   意思是「內容延伸到狀態列下方」，此時 viewport 高度「已經包含」
+   狀態列與底部 home indicator 的區域。
+
+   因此 env(safe-area-inset-*) 的值，就是「頁面內容應該避開的距離」，
+   必須「只加一次」，而且加的位置必須一致。
+
+   本檔定義三個統一變數：
+     --sat : 安全區上邊距（狀態列）
+     --sab : 安全區下邊距（home indicator）
+     --sal / --sar : 左右安全區（橫向時的瀏海）
+
+   所有頁面一律引用這三個變數，不再自行呼叫 env()，
+   避免同一個安全區在多處重複疊加，造成錯位與黑條。
 
    使用方式：在 <head> 之後、頁面專屬 CSS 之前引入
      <link rel="stylesheet" href=".../assets/app-viewport.css">
@@ -26,7 +37,19 @@
   --vh-d: 100vh;
   --vh-s: 100vh;
   --vh-l: 100vh;
+
+  /* ---- 安全區（統一入口，全站只此一處呼叫 env()） ---- */
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+
+  /* ---- App 殼常用尺寸（可在頁面 CSS 中覆寫） ---- */
+  --topbar-h: 56px;
+  --tabbar-h: 60px;
+  --app-bar-h: 54px;
 }
+
 @supports (height: 100dvh){
   :root{
     --vh: 100dvh;
@@ -36,12 +59,13 @@
   }
 }
 
-/* ---- 基礎：禁止縮放 ---- */
+/* =========================================================
+   1. 基礎：禁止縮放
+   ========================================================= */
 html{
   height:100%;
   -webkit-text-size-adjust:100%;
   text-size-adjust:100%;
-  /* 避免 iOS 旋轉/縮放時重新排版 */
   -webkit-tap-highlight-color:transparent;
 }
 
@@ -79,22 +103,13 @@ select{
   font-size:16px;
 }
 
-/* ---- App 模式（已加入主畫面）：修正狀態列留白 ----
-   standalone 時瀏覽器 UI 不存在，但 iOS 仍會給一個「頂部安全區」。
-   這裡讓頁面自己處理，不依賴瀏覽器的 chrome。 */
-@media (display-mode: standalone){
-  html{
-    /* App 模式下強制不允許頁面被縮小 */
-    height:100%;
-  }
-  body{
-    min-height:100%;
-    height:100%;
-  }
-}
-
-/* ---- 固定式頁面（App 殼）----
-   把捲動交給內部容器，地址欄收合時外框完全不動。 */
+/* =========================================================
+   2. App 殼（固定式頁面）
+   ---------------------------------------------------------
+   body 本身不動，只有內部容器捲動。
+   安全區「不在 body 上加 padding」，而是交給各個固定元件
+   自行引用 --sat / --sab 處理，位置才不會打架。
+   ========================================================= */
 .app-fixed{
   position:fixed;
   inset:0;
@@ -109,7 +124,32 @@ select{
   overflow-x:hidden;
   -webkit-overflow-scrolling:touch;
   overscroll-behavior-y:contain;
-  padding-bottom:calc(var(--tabbar-h, 60px) + env(safe-area-inset-bottom, 0px) + 8px);
+  padding-bottom:calc(var(--tabbar-h, 60px) + var(--sab) + 8px);
+}
+
+/* =========================================================
+   3. PWA 獨立模式（加入主畫面後）
+   ---------------------------------------------------------
+   black-translucent 下 viewport 已含狀態列，env() 只應加一次。
+
+   這裡不做「瀏覽器模式就把安全區歸零」的處理，原因：
+   iOS Safari 的網址列並不會自動避開瀏海狀態列，
+   viewport-fit=cover 時內容仍會延伸到狀態列下方，
+   所以一般瀏覽模式同樣需要 env() 的安全區值。
+   歸零反而會讓網頁模式下的內容被時間／電量遮住。
+
+   真正需要特殊處理的只有「從 Safari 切換到 App」的瞬間，
+   那時瀏覽器會短暫沿用舊的視口尺寸，
+   因此獨立模式下讓 html/body 交給固定容器全權處理。
+   ========================================================= */
+@media (display-mode: standalone), (display-mode: fullscreen){
+  html{
+    height:100%;
+  }
+  body{
+    min-height:100%;
+    height:100%;
+  }
 }
 
 /* ---- 隱藏捲動條（桌面看起來更乾淨，App 模式不會有白色軌道） ---- */
@@ -121,4 +161,17 @@ select{
 /* ---- 避免 iOS Safari 橡皮筋效果露出頁面底色 ---- */
 html,body{
   background-color:#07080d;
+}
+
+/* =========================================================
+   4. 底部黑條修正
+   ---------------------------------------------------------
+   加入主畫面後，Safari 底部會保留一條 home indicator 區域。
+   這條區域必須讓頁面背景「延伸到底」才會看起來是內容而不是黑條，
+   因此 html/body 背景色需與 App 背景一致（見上）。
+   同時提供一個可被內容使用的底部內距變數。
+   ========================================================= */
+:root{
+  /* 內容區底部應留的空間（tab bar 高度 + 安全區） */
+  --bottom-inset: var(--sab);
 }

@@ -46,8 +46,9 @@ body{
   height:var(--vh,100dvh);
   max-height:var(--vh,100dvh);
   overflow:hidden;                 /* 整頁不捲動，改用內部捲動容器 */
-  padding-left:env(safe-area-inset-left);
-  padding-right:env(safe-area-inset-right);
+  /* 左右安全區統一引用 app-viewport.css 的 --sal / --sar */
+  padding-left:var(--sal,env(safe-area-inset-left,0px));
+  padding-right:var(--sar,env(safe-area-inset-right,0px));
 }
 
 img,svg{display:block;max-width:100%;height:auto;}
@@ -76,7 +77,9 @@ button{font-family:inherit;}
 /* ---------- 頂列 ---------- */
 .topbar{
   position:relative;z-index:10;
-  padding-top:env(safe-area-inset-top);
+  /* 頂列背景延伸到狀態列後方，內容才會落在狀態列下方，
+     不會被手機時間／電量遮住。安全區只在此加一次。 */
+  padding-top:var(--sat,env(safe-area-inset-top,0px));
   flex:0 0 auto;
   background:rgba(5,7,12,.7);
   backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
@@ -120,7 +123,7 @@ button{font-family:inherit;}
   overflow-y:auto;
   -webkit-overflow-scrolling:touch;
   overscroll-behavior:contain;
-  padding:22px 18px calc(28px + env(safe-area-inset-bottom));
+  padding:22px 18px calc(28px + var(--sab,env(safe-area-inset-bottom,0px)));
 }
 .sheet{
   width:100%;max-width:520px;margin:0 auto;
@@ -382,7 +385,7 @@ a.svc:hover{background:rgba(255,255,255,.075);border-color:var(--line-strong);tr
 /* ---------- 底部工具列 ---------- */
 .toolbar{
   flex:0 0 auto;
-  padding:12px 18px calc(14px + env(safe-area-inset-bottom));
+  padding:12px 18px calc(14px + var(--sab,env(safe-area-inset-bottom,0px)));
   border-top:1px solid var(--line);
   background:rgba(5,7,12,.92);
   backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
@@ -413,7 +416,7 @@ a.svc:hover{background:rgba(255,255,255,.075);border-color:var(--line-strong);tr
 
 /* ---------- Toast ---------- */
 .toast{
-  position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));
+  position:fixed;left:50%;bottom:calc(80px + var(--sab,env(safe-area-inset-bottom,0px)));
   transform:translate(-50%,16px);
   z-index:200;max-width:min(420px,calc(100vw - 32px));
   padding:12px 17px;border-radius:12px;

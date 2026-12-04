@@ -38,16 +38,17 @@
    ---------------------------------------------------------
    與 app/ 主畫面一致：外框鎖死，只有 .app-main 捲動。
    這樣 iOS 地址欄收合時，子站也不會有框架偏移。
+
+   安全區處理：
+   black-translucent 下 viewport 已包含狀態列與 home indicator，
+   所以 body 絕對不能加 padding-top（會算兩次，頂部被狀態列遮住）。
+   安全區交給 .app-bar 與 .app-main 各自引用 --sat / --sab 處理。
    ========================================================= */
 body[data-app]{
   position:fixed;
   inset:0;
-  width:100%;
   height:var(--vh,100dvh);
   overflow:hidden;
-  padding-top:env(safe-area-inset-top);
-  padding-left:env(safe-area-inset-left);
-  padding-right:env(safe-area-inset-right);
 }
 
 html,body{
@@ -83,6 +84,12 @@ html,body{
 /* ---------- 頂列 ---------- */
 .app-bar{
   position:absolute;top:0;left:0;right:0;z-index:50;
+  /* 頂列背景延伸到狀態列／劉海後方，內容才會落在狀態列下方，
+     不會被手機時間／電量遮住。 */
+  padding-top:var(--sat,env(safe-area-inset-top,0px));
+  /* 左右安全區（橫屏劉海） */
+  padding-left:var(--sal,env(safe-area-inset-left,0px));
+  padding-right:var(--sar,env(safe-area-inset-right,0px));
   background:rgba(5,7,12,.72);
   backdrop-filter:saturate(180%) blur(22px);
   -webkit-backdrop-filter:saturate(180%) blur(22px);
@@ -90,7 +97,8 @@ html,body{
 }
 .app-bar-inner{
   max-width:var(--maxw);margin:0 auto;
-  padding:10px 18px;
+  padding:0 18px;
+  height:var(--app-bar-h,54px);
   display:flex;align-items:center;justify-content:space-between;gap:12px;
 }
 .app-back{
@@ -124,8 +132,12 @@ html,body{
   overflow-x:hidden;
   -webkit-overflow-scrolling:touch;
   overscroll-behavior-y:contain;
-  /* 頂部留白：讓固定 app-bar 不遮住內容 */
-  padding:56px 18px 64px;
+  /* 頂部留白：讓固定 app-bar 不遮住內容。
+     高度必須包含安全區，否則狀態列會蓋住第一行文字。 */
+  padding:calc(var(--app-bar-h,54px) + var(--sat,env(safe-area-inset-top,0px)) + 8px)
+          calc(18px + var(--sal,env(safe-area-inset-left,0px)))
+          calc(40px + var(--sab,env(safe-area-inset-bottom,0px)))
+          calc(18px + var(--sar,env(safe-area-inset-right,0px)));
 }
 /* 內容本身維持最大寬度 */
 .app-main > *{
@@ -256,7 +268,10 @@ html,body{
   position:relative;z-index:1;
   border-top:1px solid var(--line);
   background:rgba(5,7,12,.6);
-  padding:22px 18px calc(22px + env(safe-area-inset-bottom));
+  padding:22px
+          calc(18px + var(--sal,env(safe-area-inset-left,0px)))
+          calc(22px + var(--sab,env(safe-area-inset-bottom,0px)))
+          calc(18px + var(--sar,env(safe-area-inset-right,0px)));
   max-width:var(--maxw);margin:0 auto;
   display:flex;align-items:center;justify-content:space-between;
   gap:14px;flex-wrap:wrap;
@@ -269,8 +284,13 @@ html,body{
 .app-foot a:hover{color:var(--text)}
 
 @media (max-width:640px){
-  .app-bar-inner{padding:9px 14px}
-  .app-main{padding:0 14px 54px}
+  .app-bar-inner{padding:0 14px;height:calc(var(--app-bar-h,54px) - 4px)}
+  .app-main{
+    padding:calc(var(--app-bar-h,54px) + var(--sat,env(safe-area-inset-top,0px)) + 8px)
+            calc(14px + var(--sal,env(safe-area-inset-left,0px)))
+            calc(36px + var(--sab,env(safe-area-inset-bottom,0px)))
+            calc(14px + var(--sar,env(safe-area-inset-right,0px)));
+  }
   .app-hero{padding:36px 0 24px}
   .app-features{grid-template-columns:1fr}
   .app-foot{flex-direction:column;align-items:flex-start}
