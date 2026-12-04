@@ -175,7 +175,7 @@
       paint();
       var msg = (e && e.message) || '';
       if (/rest_404|rest_400|PGRST/.test(msg)) {
-        setMsg('err', 'cloud_files 資料表尚未建立（請執行 sql/003_bootstrap.sql）');
+        setMsg('err', 'cloud_files 資料表尚未建立（請執行 sql/005_apps.sql 或 sql/ALL_in_one.sql）');
       } else if (msg) {
         setMsg('err', msg.slice(0, 120));
       }
