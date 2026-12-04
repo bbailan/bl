@@ -1,0 +1,102 @@
+{
+  "$schema": "./registry.schema.json",
+  "version": "1.0.0",
+  "updatedAt": "2026-12-04",
+  "group": {
+    "name": "BAILAN",
+    "fullName": "BAILAN TECHNOLOGY GROUP",
+    "tagline": "擺爛科技",
+    "motto": "一個帳號，通行所有服務"
+  },
+  "apps": [
+    {
+      "key": "id",
+      "name": "BAILAN ID",
+      "icon": "🧬",
+      "url": "../id/",
+      "tagline": "統一會員 · 登入 · 身份",
+      "desc": "整個生態系的身份來源。註冊一次，Passkey 登入，會員編號、等級與權限全部沿用同一個身份。",
+      "category": "core",
+      "status": "live",
+      "statusLabel": "已啟用",
+      "features": ["Email / 密碼登入", "Passkey（Face ID / Touch ID / 指紋）", "會員編號 · 等級 · 頭像"],
+      "requiresLogin": false,
+      "accent": "#4c7dff"
+    },
+    {
+      "key": "cloud",
+      "name": "BAILAN CLOUD",
+      "icon": "☁️",
+      "url": "../apps/cloud/",
+      "tagline": "雲端儲存 · 檔案管理",
+      "desc": "以 user_id 隔離的個人儲存空間。上傳、下載、整理檔案，空間配額依會員等級調整。",
+      "category": "storage",
+      "status": "live",
+      "statusLabel": "已啟用",
+      "features": ["檔案上傳 / 下載", "以 user_id 隔離空間", "配額依 tier 調整"],
+      "requiresLogin": true,
+      "accent": "#22d3ee"
+    },
+    {
+      "key": "know",
+      "name": "BAILAN KNOW",
+      "icon": "📚",
+      "url": "../apps/know/",
+      "tagline": "知識 · 資料 · 百科",
+      "desc": "你的第二個大腦。個人筆記加上公開知識庫，讀取會員等級決定可用配額。",
+      "category": "knowledge",
+      "status": "live",
+      "statusLabel": "已啟用",
+      "features": ["個人筆記", "公開知識庫", "依會員等級控配額"],
+      "requiresLogin": true,
+      "accent": "#a78bfa"
+    },
+    {
+      "key": "tools",
+      "name": "BAILAN TOOLS",
+      "icon": "🧰",
+      "url": "../apps/tools/",
+      "tagline": "線上工具 · 數位服務",
+      "desc": "打開就能用的線上工具箱。免登入即可使用基本功能，登入後解鎖進階能力。",
+      "category": "utility",
+      "status": "live",
+      "statusLabel": "已啟用",
+      "features": ["圖片 / 文件轉換", "開發者小工具", "免登入可用，登入解鎖進階"],
+      "requiresLogin": false,
+      "accent": "#34d399"
+    },
+    {
+      "key": "store",
+      "name": "BAILAN STORE",
+      "icon": "🛍️",
+      "url": "../apps/store/",
+      "tagline": "虛擬商品 · 數位商城",
+      "desc": "虛擬商品與數位授權的流通中心。訂單與發票掛在 user_id 上，跨裝置同步。",
+      "category": "commerce",
+      "status": "live",
+      "statusLabel": "已啟用",
+      "features": ["授權碼 / 數位商品", "訂單與發票", "訂單掛在 user_id 上"],
+      "requiresLogin": true,
+      "accent": "#fbbf24"
+    },
+    {
+      "key": "ai",
+      "name": "BAILAN AI",
+      "icon": "🤖",
+      "url": "../apps/ai/",
+      "tagline": "AI 應用 · 智慧助手",
+      "desc": "智慧助手與工作流程自動化。可用模型與額度依會員等級與方案調整。",
+      "category": "ai",
+      "status": "live",
+      "statusLabel": "已啟用",
+      "features": ["對話助手", "工作流程自動化", "依 tier 決定模型與額度"],
+      "requiresLogin": true,
+      "accent": "#f472b6"
+    }
+  ],
+  "quickLinks": [
+    { "label": "官網", "url": "../index.html", "icon": "🏠" },
+    { "label": "產品藍圖", "url": "../blueprint.html", "icon": "📐" },
+    { "label": "BAILAN ID", "url": "../id/", "icon": "🧬" }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "BAILAN Product Registry",
+  "type": "object",
+  "required": ["version", "apps"],
+  "properties": {
+    "version": { "type": "string", "description": "registry 格式版本" },
+    "updatedAt": { "type": "string", "description": "最後更新日期 (YYYY-MM-DD)" },
+    "group": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "fullName": { "type": "string" },
+        "tagline": { "type": "string" },
+        "motto": { "type": "string" }
+      }
+    },
+    "apps": {
+      "type": "array",
+      "description": "所有產品線。新增一筆即自動出現在 Hub 與導覽中。",
+      "items": {
+        "type": "object",
+        "required": ["key", "name", "url"],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "唯一識別碼，同時作為 apps/<key>/ 目錄名"
+          },
+          "name": { "type": "string", "description": "產品顯示名稱，例如 BAILAN CLOUD" },
+          "icon": { "type": "string", "description": "emoji 圖示" },
+          "url": {
+            "type": "string",
+            "description": "相對於 hub/ 的路徑，例如 ../apps/cloud/",
+            "pattern": "^\\.\\./"
+          },
+          "tagline": { "type": "string", "description": "一句話定位" },
+          "desc": { "type": "string", "description": "完整說明" },
+          "category": {
+            "type": "string",
+            "enum": ["core", "storage", "knowledge", "utility", "commerce", "ai"],
+            "description": "分類篩選用"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["live", "beta", "planned"],
+            "description": "live = 已啟用"
+          },
+          "statusLabel": { "type": "string" },
+          "features": {
+            "type": "array",
+            "items": { "type": "string" },
+            "maxItems": 4
+          },
+          "requiresLogin": {
+            "type": "boolean",
+            "description": "true = 未登入時卡片標示「需要登入」"
+          },
+          "accent": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "description": "品牌色，用於卡片光暈與標籤"
+          }
+        }
+      }
+    },
+    "quickLinks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["label", "url"],
+        "properties": {
+          "label": { "type": "string" },
+          "url": { "type": "string" },
+          "icon": { "type": "string" }
+        }
+      }
+    }
+  }
+}

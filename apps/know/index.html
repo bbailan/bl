@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#05070c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>BAILAN KNOW</title>
+<meta name="description" content="BAILAN KNOW — 知識 · 資料 · 百科。BAILAN 產品群。">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../app.css">
+</head>
+<body data-app="know">
+<div class="aurora" aria-hidden="true"></div>
+
+<header class="app-bar">
+  <div class="app-bar-inner">
+    <a class="app-back" href="../../hub/" aria-label="回到 BAILAN Hub">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      <span>Hub</span>
+    </a>
+    <span class="app-bar-name"><span class="app-bar-ic" aria-hidden="true">📚</span>BAILAN KNOW</span>
+    <a class="app-bar-cta" href="../../id/">登入</a>
+  </div>
+</header>
+
+<main class="app-main">
+  <section class="app-hero">
+    <span class="app-eyebrow"><span class="app-dot"></span>已啟用</span>
+    <h1 class="app-title">BAILAN KNOW</h1>
+    <p class="app-tag">知識 · 資料 · 百科</p>
+    <p class="app-desc">你的第二個大腦。個人筆記加上公開知識庫，讀取會員等級決定可用配額。</p>
+
+    <div class="app-actions">
+      <a class="app-btn primary" href="../../id/" data-requires-login="1">開始使用</a>
+      <a class="app-btn ghost" href="../../hub/">看全部產品</a>
+    </div>
+
+    <div class="app-note" id="appNote">
+      <span class="app-note-ic" aria-hidden="true">🔒</span>
+      <span id="appNoteText">這個功能需要先登入 BAILAN ID。</span>
+    </div>
+  </section>
+
+  <section class="app-section">
+    <h2 class="app-section-title">核心能力</h2>
+    <div class="app-features" id="appFeatures"></div>
+  </section>
+
+  <section class="app-section">
+    <h2 class="app-section-title">規格</h2>
+    <div class="app-specs" id="appSpecs"></div>
+  </section>
+</main>
+
+<footer class="app-foot">
+  <span>© 2026 BAILAN TECHNOLOGY GROUP</span>
+  <a href="../../hub/">← 回到產品群入口</a>
+</footer>
+
+<script src="../app.js"></script>
+</body>
+</html>

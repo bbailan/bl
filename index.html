@@ -23,13 +23,14 @@
       <img class="logo-img" src="./assets/logo-wide.png" alt="Bailan 擺爛科技">
     </a>
     <nav class="nav-links" aria-label="主選單">
+      <a href="./hub/" style="color:#a9c0ff;font-weight:800;">產品群入口</a>
       <a href="#ecosystem">生態系</a>
       <a href="#id">BAILAN ID</a>
       <a href="#matrix">產品矩陣</a>
       <a href="#roadmap">路線圖</a>
       <a href="./blueprint.html">藍圖文件</a>
     </nav>
-    <a class="nav-cta" href="./id/">登入</a>
+    <a class="nav-cta" href="./hub/">開啟 Hub</a>
     <button class="burger" id="burger" aria-label="開啟選單" aria-expanded="false" aria-controls="drawer">
       <span></span>
     </button>
@@ -39,6 +40,7 @@
 <!-- ============ 手機選單 ============ -->
 <div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="選單">
   <button class="drawer-close" id="drawerClose" aria-label="關閉選單">✕</button>
+  <a href="./hub/" style="color:#a9c0ff;font-weight:800;">→ 產品群入口 Hub</a>
   <a href="#ecosystem">生態系</a>
   <a href="#id">BAILAN ID</a>
   <a href="#matrix">產品矩陣</a>
@@ -59,15 +61,39 @@
         註冊一次，Cloud、Know、Tools、Store、AI 全部沿用同一個身份。
       </p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="./id/">建立 BAILAN ID</a>
+        <a class="btn btn-primary" href="./hub/">開啟產品群入口</a>
+        <a class="btn btn-ghost" href="./id/">建立 BAILAN ID</a>
         <a class="btn btn-ghost" href="./blueprint.html">閱讀完整藍圖</a>
       </div>
 
       <div class="stats">
         <div class="stat"><div class="stat-num">1</div><div class="stat-label">個帳號</div></div>
         <div class="stat"><div class="stat-num">6</div><div class="stat-label">條產品線</div></div>
-        <div class="stat"><div class="stat-num">3</div><div class="stat-label">階段落地</div></div>
+        <div class="stat"><div class="stat-num">∞</div><div class="stat-label">持續擴充</div></div>
         <div class="stat"><div class="stat-num">SSO</div><div class="stat-label">單一登入架構</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 產品群入口 ============ -->
+  <section id="hub-entry">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-eyebrow">Product Hub</div>
+        <h2>所有產品，從這一個入口出發</h2>
+        <p class="sec-desc">
+          BAILAN Hub 是整個產品群的單一入口。新增的產品會自動出現在這裡，
+          導覽列、會員頁、分類篩選與搜尋都會跟著更新——
+          <strong style="color:#cfe0ff">新增一個產品，只需要動一個檔案。</strong>
+        </p>
+      </div>
+
+      <div class="hub-preview" id="hubPreview">
+        <div class="hub-preview-grid"></div>
+        <a class="hub-preview-cta" href="./hub/">
+          <span>開啟 BAILAN Hub</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+        </a>
       </div>
     </div>
   </section>
@@ -338,6 +364,40 @@
       window.scrollTo({top:top,behavior:'smooth'});
     });
   });
+
+  // ---- 產品群入口預覽：直接讀 registry，與 Hub 保持一致 ----
+  fetch('./hub/apps.registry.json',{cache:'no-cache'})
+    .then(function(r){return r.json();})
+    .then(function(data){
+      var grid=document.getElementById('hubPreview').querySelector('.hub-preview-grid');
+      if(!grid)return;
+      (data.apps||[]).forEach(function(a){
+        var card=document.createElement('a');
+        card.className='hub-pv';
+        card.href='./'+a.url.replace(/^\.\.\//,'');
+        var rgb=(a.accent||'#4c7dff').replace('#','');
+        if(rgb.length===3)rgb=rgb[0]+rgb[0]+rgb[1]+rgb[1]+rgb[2]+rgb[2];
+        var n=parseInt(rgb,16);
+        var r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+        var ic=document.createElement('div');
+        ic.className='hub-pv-ic';
+        ic.style.background='rgba('+r+','+g+','+b+',.15)';
+        ic.style.border='1px solid rgba('+r+','+g+','+b+',.3)';
+        ic.textContent=a.icon||'\u25c6';
+        var body=document.createElement('div');
+        body.className='hub-pv-body';
+        var nm=document.createElement('div');
+        nm.className='hub-pv-name';
+        nm.textContent=a.name||'';
+        var tg=document.createElement('div');
+        tg.className='hub-pv-tag';
+        tg.textContent=a.tagline||'';
+        body.appendChild(nm);body.appendChild(tg);
+        card.appendChild(ic);card.appendChild(body);
+        grid.appendChild(card);
+      });
+    })
+    .catch(function(){});
 })();
 </script>
 </body>

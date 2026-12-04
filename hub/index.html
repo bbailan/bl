@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#05070c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BAILAN Hub">
+<meta name="description" content="BAILAN 產品群入口 — 一個帳號，通行所有服務。所有 BAILAN 應用程式集結於此。">
+<title>BAILAN Hub · 產品群入口</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./hub.css">
+<script src="../id/config.js"></script>
+</head>
+<body>
+
+<div class="aurora" aria-hidden="true"></div>
+
+<!-- ============ 頂列 ============ -->
+<header class="hub-bar">
+  <div class="hub-bar-inner">
+    <a class="hub-brand" href="./" aria-label="BAILAN Hub 首頁">
+      <span class="hub-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 22V10l10 6 10-6v12"/><path d="M16 16v10"/>
+        </svg>
+      </span>
+      <span class="hub-brand-text">
+        <b>BAILAN</b>
+        <i>Hub</i>
+      </span>
+    </a>
+
+    <div class="hub-bar-right">
+      <div class="hub-user" id="hubUser" hidden>
+        <span class="hub-avatar" id="hubAvatar">B</span>
+        <span class="hub-user-meta">
+          <b id="hubName">—</b>
+          <i id="hubTier">FREE</i>
+        </span>
+      </div>
+      <a class="hub-btn-ghost" id="hubLogin" href="../id/">登入</a>
+      <button class="hub-btn-primary" id="hubLogout" hidden>登出</button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ 主體 ============ -->
+<main class="hub-main">
+
+  <!-- HERO -->
+  <section class="hub-hero">
+    <span class="hub-eyebrow"><span class="hub-dot"></span>BAILAN TECHNOLOGY GROUP</span>
+    <h1>你的<span class="hub-grad">所有產品</span>，<br>都在這一個入口。</h1>
+    <p class="hub-lede">
+      擺爛科技旗下每一個應用程式都從這裡出發。
+      一個 BAILAN ID 通行全部服務，新增的產品也會自動出現在這個頁面。
+    </p>
+
+    <div class="hub-search-wrap">
+      <svg class="hub-search-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+      </svg>
+      <input id="hubSearch" class="hub-search" type="search" placeholder="搜尋產品…" autocomplete="off" aria-label="搜尋產品">
+      <kbd class="hub-kbd">/</kbd>
+    </div>
+
+    <div class="hub-quick" id="hubQuick"></div>
+  </section>
+
+  <!-- 狀態列 -->
+  <section class="hub-status" id="hubStatus" hidden>
+    <span class="hub-status-dot"></span>
+    <span id="hubStatusText">已連線 Supabase · 最後同步 —</span>
+  </section>
+
+  <!-- 產品區 -->
+  <section class="hub-section">
+    <div class="hub-section-head">
+      <h2>產品群</h2>
+      <div class="hub-filters" id="hubFilters" role="tablist" aria-label="分類篩選"></div>
+    </div>
+
+    <div class="hub-grid" id="hubGrid"></div>
+
+    <div class="hub-empty" id="hubEmpty" hidden>
+      <span class="hub-empty-ic" aria-hidden="true">🔍</span>
+      <p>找不到符合「<b id="hubEmptyTerm"></b>」的產品</p>
+      <button class="hub-btn-ghost" id="hubClear" type="button">清除搜尋</button>
+    </div>
+  </section>
+
+  <!-- 已登入的專屬區 -->
+  <section class="hub-section" id="hubMemberSection" hidden>
+    <div class="hub-section-head">
+      <h2>你的會員權益</h2>
+      <span class="hub-section-note">已開通的服務</span>
+    </div>
+    <div class="hub-member-strip" id="hubMemberStrip"></div>
+  </section>
+
+  <!-- 擴充說明 -->
+  <section class="hub-section">
+    <div class="hub-extend">
+      <div class="hub-extend-copy">
+        <span class="hub-eyebrow small">可擴充架構</span>
+        <h3>新增一個產品，只需要動一個檔案。</h3>
+        <p>
+          所有應用程式的清單集中在 <code>hub/apps.registry.json</code>。
+          加上一筆紀錄，這個入口就會自動多出一張卡片——
+          不需要改任何 HTML、任何樣式。
+        </p>
+        <div class="hub-code">
+          <div class="hub-code-head">
+            <span>hub/apps.registry.json</span>
+            <button class="hub-copy" id="hubCopy" type="button">複製</button>
+          </div>
+<pre><code>{
+  "key": "newapp",
+  "name": "BAILAN 新產品",
+  "icon": "✨",
+  "url": "../apps/newapp/",
+  "tagline": "一句話定位",
+  "desc": "說明文字",
+  "status": "live",
+  "requiresLogin": true,
+  "accent": "#4c7dff"
+}</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ 頁尾 ============ -->
+<footer class="hub-foot">
+  <div class="hub-foot-inner">
+    <span>© 2026 BAILAN TECHNOLOGY GROUP · 擺爛科技</span>
+    <nav class="hub-foot-links">
+      <a href="../index.html">官網</a>
+      <a href="../blueprint.html">藍圖</a>
+      <a href="../id/">BAILAN ID</a>
+      <a href="./apps.registry.json">Registry</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="./hub.js"></script>
+</body>
+</html>

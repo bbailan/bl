@@ -31,6 +31,20 @@ bl/
 │   ├── icon-512.png              PWA 圖示 512（中央圖形）
 │   ├── icon-1024.png             高解析圖示 1024
 │   └── apple-touch-icon.png      iOS 主畫面圖示 180
+├── hub/                           ★ 產品群入口（所有產品的單一入口）
+│   ├── index.html                Hub 主頁
+│   ├── hub.css                   Hub 專用樣式
+│   ├── hub.js                    Hub 邏輯（registry 載入 / 搜尋 / 登入狀態）
+│   ├── apps.registry.json        ★★ 產品清單（新增產品只改這一個檔）
+│   ├── apps.registry.schema.json registry 的 JSON Schema（編輯器自動補完）
+│   └── manifest.webmanifest      Hub 的 PWA manifest
+├── apps/                          各產品線子站（由 registry 自動產生）
+│   ├── _template.html            子站範本
+│   ├── app.css / app.js          子站共用樣式與邏輯
+│   ├── cloud/  know/  tools/  store/  ai/   自動產生的子站
+├── tools/
+│   └── build-apps.js              從 registry 產生子站（npm run build）
+├── package.json                   npm run build
 ├── id/
 │   ├── index.html                BAILAN ID 登入頁
 │   ├── auth.css                  登入頁專用樣式
@@ -44,8 +58,73 @@ bl/
 └── supabase/
     └── functions/
         ├── captcha-verify/index.ts   Turnstile / reCAPTCHA 後端驗證
-        └── passkey-login/index.ts    WebAuthn challenge 與簽章驗證
+        ├── passkey-login/index.ts    WebAuthn challenge 與簽章驗證
+        └── passkey/index.ts          ★ 實際部署的 passkey 函式（slug = passkey）
 ```
+
+## ★ 新增一個產品（可擴充機制）
+
+整套架構的核心：**新增一個產品只需要動一個檔案。**
+
+### 步驟 1 · 在 `hub/apps.registry.json` 加一筆
+
+```json
+{
+  "key": "newapp",
+  "name": "BAILAN 新產品",
+  "icon": "✨",
+  "url": "../apps/newapp/",
+  "tagline": "一句話定位",
+  "desc": "說明文字",
+  "category": "utility",
+  "status": "live",
+  "statusLabel": "已啟用",
+  "features": ["功能一", "功能二", "功能三"],
+  "requiresLogin": true,
+  "accent": "#4c7dff"
+}
+```
+
+### 步驟 2 · 產生子站
+
+```bash
+npm run build
+```
+
+`tools/build-apps.js` 會自動：
+
+- 用 `apps/_template.html` 產生 `apps/newapp/index.html`
+- 替換掉名稱、圖示、說明、CTA 等所有佔位符
+- 清理 registry 中已移除的舊目錄
+
+### 步驟 3 · 提交
+
+```bash
+git add -A && git commit -m "feat: 新增 BAILAN 新產品" && git push
+```
+
+**Hub 頁面、導覽列、會員頁的服務卡片、分類篩選、搜尋**全部會自動跟著更新，
+不需要改任何 HTML 或 CSS。
+
+### 檔案對照
+
+| 想做的事 | 改哪裡 |
+|---|---|
+| 新增產品 | `hub/apps.registry.json` 加一筆 → `npm run build` |
+| 調整某產品的文案 | `hub/apps.registry.json` 對應那一筆 |
+| 換整體視覺風格 | `hub/hub.css` |
+| 調整子站外觀 | `apps/app.css` |
+| 調整子站內容（功能卡說明、規格表） | `apps/app.js` 的 `SPECS` / `FEATURE_DESC` |
+| 加一頁新頁面（不是產品線） | 直接在 `apps/` 下建資料夾，於 `hub/apps.registry.json` 用 `url` 指過去 |
+
+### 命名規則
+
+| 欄位 | 規則 |
+|---|---|
+| `key` | 小寫字母 + 數字 + 連字號，同時是 `apps/<key>/` 的目錄名 |
+| `url` | 必須相對於 `hub/`，所以以 `../` 開頭 |
+| `category` | `core` / `storage` / `knowledge` / `utility` / `commerce` / `ai` |
+| `status` | `live`（已啟用）/ `beta`（測試中）/ `planned`（規劃中） |
 
 ## ⚠️ 重要：資料現在在哪裡
 

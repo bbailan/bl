@@ -45,6 +45,13 @@ window.BAILAN_CONFIG = {
     offlineCache: true // 離線可讀 + 恢復連線自動同步
   },
 
+  /* ---------- 產品群入口 ---------- */
+  hub: {
+    // 所有產品線的清單來源（新增產品只改這個檔）
+    registryUrl: '../hub/apps.registry.json',
+    entryUrl: '../hub/'
+  },
+
   /* ---------- 會員設定 ---------- */
   member: {
     memberNoPrefix: 'BL-',

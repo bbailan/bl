@@ -662,13 +662,28 @@
     }
   }
 
+  /* 各產品線子站對應路徑（相對 id/ 目錄） */
+  var SERVICE_URLS = {
+    id: '../hub/',
+    cloud: '../apps/cloud/',
+    know: '../apps/know/',
+    tools: '../apps/tools/',
+    store: '../apps/store/',
+    ai: '../apps/ai/'
+  };
+
   function renderServices() {
     var grid = $('svcGrid');
     grid.innerHTML = '';
     var svc = (store.profile && store.profile.services) || {};
     (CFG.member.services || []).forEach(function (s) {
       var on = !!svc[s.key];
-      var box = el('div', 'svc' + (on ? ' on' : ''));
+      var url = SERVICE_URLS[s.key];
+      var box = el('a', 'svc' + (on ? ' on' : ''));
+      if (url) {
+        box.href = url;
+        box.setAttribute('aria-label', '前往 ' + s.name);
+      }
       box.appendChild(el('div', 'svc-ic', s.icon));
       box.appendChild(el('div', 'svc-n', s.name));
       box.appendChild(el('div', 'svc-s', on ? '已啟用' : '尚未開放'));
