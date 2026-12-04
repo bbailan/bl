@@ -19,9 +19,9 @@ window.BAILAN_CONFIG = {
   /* ---------- Supabase ---------- */
   supabase: {
     // 留空字串 = 自動降級為「純本機模式」
-    // 貼上你的 Project URL 與 publishable key 後即可啟用雲端同步
-    url: '',
-    publishableKey: ''
+    // 目前指向使用者自有的 Supabase 專案（Singapore）
+    url: 'https://uvrtwknwoodgvywvztgv.supabase.co',
+    publishableKey: 'sb_publishable_vCdG6cedocRh4qxHr01UfQ_wBX_CuAl'
   },
 
   /* ---------- 機器人驗證 ---------- */
