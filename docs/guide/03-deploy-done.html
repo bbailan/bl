@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{width:900px;background:#0f0f0f;font-family:"Noto Sans CJK TC","Noto Sans CJK SC",sans-serif;color:#eee}
+  .browser{background:#1a1a1a;border:1px solid #333;border-radius:12px;margin:16px;overflow:hidden}
+  .bar{display:flex;align-items:center;gap:8px;background:#222;padding:10px 14px;border-bottom:1px solid #333}
+  .dot{width:11px;height:11px;border-radius:50%}
+  .url{flex:1;background:#111;border:1px solid #3a3a3a;border-radius:6px;padding:6px 12px;font-size:13px;color:#3ecf8e;font-family:ui-monospace,monospace}
+  .page{background:#1a1a1a;padding:0}
+  .top{display:flex;align-items:center;gap:10px;padding:16px 24px;border-bottom:1px solid #2a2a2a}
+  .logo{width:26px;height:26px;border-radius:7px;background:#3ecf8e;display:grid;place-items:center;font-weight:800;color:#0f0f0f;font-size:13px}
+  .top span{font-size:14px;color:#ccc}
+  .body{padding:28px 40px 34px}
+  h1{font-size:27px;font-weight:700;margin-bottom:8px}
+  .sub{font-size:13px;color:#7a7a7a;margin-bottom:26px}
+  .okbanner{display:flex;align-items:center;gap:14px;background:#14251d;border:1px solid #3ecf8e;border-radius:10px;padding:16px 20px;margin-bottom:26px}
+  .okbadge{width:34px;height:34px;border-radius:50%;background:#3ecf8e;color:#0f0f0f;display:grid;place-items:center;font-size:19px;font-weight:800;flex:none}
+  .okbanner b{color:#3ecf8e;font-size:16px;display:block}
+  .okbanner small{color:#b8d8c8;font-size:13px;display:block;margin-top:3px}
+  table{width:100%;border-collapse:collapse;margin-bottom:26px}
+  th,td{text-align:left;padding:11px 12px;border-bottom:1px solid #2a2a2a;font-size:13.5px}
+  th{color:#888;font-size:11.5px;letter-spacing:.6px;font-weight:700}
+  td b{color:#eee}
+  .pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:700}
+  .p-ok{background:rgba(62,207,142,.16);color:#3ecf8e}
+  .tip{border:1px solid #3ecf8e;border-left:4px solid #3ecf8e;border-radius:8px;padding:14px 18px;background:#14251d;margin-top:12px}
+  .tip b{color:#3ecf8e;font-size:15px}
+  .tip p{font-size:13px;color:#b8d8c8;margin-top:6px;line-height:1.75}
+  .warn{margin-top:14px;font-size:12px;color:#8a8a8a;text-align:center}
+  .step{display:inline-block;background:#3ecf8e;color:#0f0f0f;width:24px;height:24px;border-radius:50%;text-align:center;line-height:24px;font-weight:800;font-size:14px;margin-right:8px}
+  code{background:#111;border:1px solid #333;border-radius:4px;padding:1px 6px;font-family:ui-monospace,monospace;font-size:12.5px;color:#3ecf8e}
+</style>
+</head>
+<body>
+<div class="browser">
+  <div class="bar">
+    <div class="dot" style="background:#ff5f57"></div>
+    <div class="dot" style="background:#febc2e"></div>
+    <div class="dot" style="background:#28c840"></div>
+    <div class="url">BAILAN · 後端部署完成</div>
+  </div>
+  <div class="page">
+    <div class="top"><div class="logo">S</div><span>Supabase · Project uvrtwknwoodgvywvztgv · ap-northeast-1</span></div>
+    <div class="body">
+      <h1>部署完成</h1>
+      <div class="sub">所有資料表與 Edge Function 都已就緒，可以開始使用。</div>
+
+      <div class="okbanner">
+        <div class="okbadge">✓</div>
+        <div>
+          <b>後端已全部部署</b>
+          <small>10 張資料表（RLS 全部啟用）· 4 個 Edge Function · 7 筆初始商品</small>
+        </div>
+      </div>
+
+      <table>
+        <thead><tr><th>資源</th><th>名稱</th><th>狀態</th></tr></thead>
+        <tbody>
+          <tr><td><b>會員系統</b></td><td>profiles · passkeys · login_events · passkey_challenges</td><td><span class="pill p-ok">READY</span></td></tr>
+          <tr><td><b>CLOUD</b></td><td>cloud_files</td><td><span class="pill p-ok">READY</span></td></tr>
+          <tr><td><b>KNOW</b></td><td>know_notes</td><td><span class="pill p-ok">READY</span></td></tr>
+          <tr><td><b>STORE</b></td><td>store_products · store_orders</td><td><span class="pill p-ok">READY</span></td></tr>
+          <tr><td><b>AI</b></td><td>ai_conversations · ai_messages</td><td><span class="pill p-ok">READY</span></td></tr>
+          <tr><td><b>Edge Function</b></td><td>passkey · passkey-login · captcha-verify · apps-api</td><td><span class="pill p-ok">ACTIVE</span></td></tr>
+        </tbody>
+      </table>
+
+      <div class="tip">
+        <b><span class="step">✓</span>接下來你要做的事</b>
+        <p>1. 開啟 <code>https://bbailan.github.io/bl/app/</code> 註冊一個帳號<br>
+           2. 在「帳號」頁綁定 Passkey（指紋 / Face ID）<br>
+           3. 測試 CLOUD 上傳檔案、KNOW 寫筆記、AI 對話</p>
+      </div>
+
+      <div class="tip" style="border-color:#fbbf24;border-left-color:#fbbf24;background:#241f12">
+        <b style="color:#fbbf24"><span class="step" style="background:#fbbf24">!</span>記得刪掉那個 Access Token</span>
+        <p style="color:#e6d2a6">部署已完成，請回到 Personal Access Tokens 頁面把那個 <code>sbp_</code> token 刪掉。它相當於你帳號的管理權限，留著有風險。</p>
+      </div>
+
+      <div class="warn">之後要更新資料表或函式，重新給我一次 token 即可，或自己跑 <code>./tools/deploy.sh</code></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

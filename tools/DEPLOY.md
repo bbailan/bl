@@ -1,24 +1,23 @@
 # BAILAN · 後端部署指引（Supabase）
 
-> 狀態：**官網與 Web App 已上線**（<https://bbailan.github.io/bl/app/>）
-> 會員系統（004）資料表**已建好**；剩下 005 產品線資料表 + 4 個 Edge Function。
+> 狀態：**✅ 已於 2026-12-04 全部部署完成並驗證通過**
+> 專案：`uvrtwknwoodgvywvztgv`（ap-northeast-1 · ACTIVE_HEALTHY）
+> 線上入口：<https://bbailan.github.io/bl/app/>
 >
-> ⚠️ 這兩步需要你的 Supabase 管理權限，我無法代勞（沒有 access token）。
-> 照下面「方式 A」做，大約 5 分鐘。
+> 這份文件留作日後更新用。重跑 `./tools/deploy.sh` 是安全的（全部可重複執行）。
 
 ---
 
-## 現況盤點（已自動檢查過）
+## 現況盤點（已部署並驗證）
 
 | 項目 | 狀態 | 說明 |
 |---|---|---|
 | GitHub Pages（官網 + Web App） | ✅ 已上線 | `https://bbailan.github.io/bl/` · `https://bbailan.github.io/bl/app/` |
-| `profiles` / `passkeys` / `login_events` / `passkey_challenges` | ✅ 已建 | 004 執行過 |
-| `cloud_files` / `know_notes` / `store_products` / `store_orders` / `ai_conversations` / `ai_messages` | ❌ 未建 | **需執行 005** |
-| `passkey` / `passkey-login` / `captcha-verify` / `apps-api` | ❌ 全部未部署 | **需部署 4 個** |
-
-**所以：CLOUD / KNOW / STORE / AI 現在還沒有後端。** 會員登入（Email 密碼）可用，
-但 Passkey、CLOUD 存檔、AI 對話都會失敗。
+| `profiles` / `passkeys` / `login_events` / `passkey_challenges` | ✅ 已建 | RLS 啟用 |
+| `cloud_files` / `know_notes` / `store_products` / `store_orders` / `ai_conversations` / `ai_messages` | ✅ 已建 | RLS 啟用 |
+| `passkey` / `passkey-login` / `captcha-verify` / `apps-api` | ✅ ACTIVE | v14 / v4 / v4 / v4 |
+| 初始商品 | ✅ 7 筆 | `store_products` |
+| Secrets | ✅ | `SUPABASE_URL` / `SUPABASE_ANON_KEY` / `SUPABASE_SERVICE_ROLE_KEY` / `WEBAUTHN_RP_ID` / `WEBAUTHN_RP_NAME` / `WEBAUTHN_ORIGINS` / `TURNSTILE_SECRET_KEY` / `CAPTCHA_PROVIDER` |
 
 ---
 
@@ -28,45 +27,44 @@
 
 開啟 <https://supabase.com/dashboard/account/tokens> → 點 **Generate new token** → 複製。
 
+> 這串 token 等於你 Supabase 帳號的管理權限。**部署完請回同一頁把它刪掉。**
+
 ### 2. 在本機執行
 
 ```bash
 cd bl
 
 export SUPABASE_ACCESS_TOKEN=貼上你的token
-export SUPABASE_SERVICE_ROLE_KEY=貼上service_role金鑰   # ← 選填，見下
-export SUPABASE_ANON_KEY=貼上anon金鑰                     # ← 選填
 
 ./tools/deploy.sh
 ```
 
-> **service_role / anon 金鑰在哪？**
-> Dashboard → 你的專案 → 齒輪 icon（Project Settings）→ **API**
-> - `service_role` → 標示 **service_role** 那列的 `sb_secret_...`（舊版是 JWT）
-> - `anon` → 標示 **anon** 或 `publishable` 那列
->
-> 這兩個是**後端專用**，千萬不要貼到公開的 `id/config.js` 或推到 GitHub。
+腳本會自動：檢查 token → 執行 `ALL_in_one.sql` + `006_grant_minimal.sql` →
+取得金鑰 → 設定 secrets → 部署 4 個函式 → 逐項驗證。
 
-腳本會自動：連結專案 → 執行 004 & 005 → 部署 4 個函式 → 寫入 secrets → 驗證。
+**選填變數**（不給也能跑，只是 AI 分頁會顯示未設定）：
+
+```bash
+export TURNSTILE_SECRET_KEY=...   # Cloudflare Turnstile secret
+export AI_API_URL=https://api.openai.com/v1
+export AI_API_KEY=sk-...
+export AI_MODEL=gpt-4o-mini
+```
 
 ---
 
 ## 方式 B · 手動（不跑腳本）
 
-### B-1 · 執行 SQL（一次搞定）
+### B-1 · 執行 SQL
 
 Dashboard → **SQL Editor** → New query → 貼上 → Run
 
-**合併版（推薦，一次貼上）：**
-<https://raw.githubusercontent.com/bbailan/bl/main/sql/ALL_in_one.sql>
-（= `004_bootstrap.sql` + `005_apps.sql` 串接，可重複執行）
+1. <https://raw.githubusercontent.com/bbailan/bl/main/sql/ALL_in_one.sql>
+   （= `004_bootstrap.sql` + `005_apps.sql` 串接）
+2. <https://raw.githubusercontent.com/bbailan/bl/main/sql/006_grant_minimal.sql>
+   （授權收斂，把多餘的 TRUNCATE / TRIGGER / REFERENCES 收回）
 
-或分開依序執行：
-
-1. <https://raw.githubusercontent.com/bbailan/bl/main/sql/004_bootstrap.sql>（已執行過，可重跑）
-2. <https://raw.githubusercontent.com/bbailan/bl/main/sql/005_apps.sql>
-
-兩份都可以重複執行（`if not exists`），不會出錯。
+兩份都可以重複執行，不會出錯。
 
 ### B-2 · 部署 Edge Functions
 
@@ -90,15 +88,20 @@ Dashboard → **Edge Functions** → Deploy new function，逐一設定：
 
 ```bash
 KEY=sb_publishable_vCdG6cedocRh4qxHr01UfQ_wBX_CuAl
-for fn in passkey passkey-login captcha-verify apps-api; do
-  printf "%-16s %s\n" "$fn" \
-    "$(curl -s -o /dev/null -w '%{http_code}' -X POST \
-      https://uvrtwknwoodgvywvztgv.supabase.co/functions/v1/$fn \
-      -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' -d '{}')"
+U=https://uvrtwknwoodgvywvztgv.supabase.co/functions/v1
+
+# 每個函式要帶「子路徑」，根路徑回 404 是正常的
+for p in "passkey/login/challenge" "passkey-login/login/challenge" \
+         "captcha-verify/verify" "apps-api/quota"; do
+  printf "%-34s %s\n" "$p" \
+    "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$U/$p" \
+      -H "apikey: $KEY" -H "Authorization: Bearer $KEY" \
+      -H 'Content-Type: application/json' \
+      -d '{"email":"probe@example.com","token":"dummy","action":"login"}')"
 done
 ```
 
-**全部不是 404 就是成功。**
+**預期結果**：`200`（正常業務邏輯）或 `401`（需要登入，代表函式活著）。
 
 ---
 
@@ -116,10 +119,27 @@ done
 
 ---
 
+## 已知陷阱（2026-12-04 踩過）
+
+1. **supabase CLI 的函式部署必須在 `<workdir>/supabase/functions/<name>/index.ts` 結構下執行**，
+   放在別的目錄會報 `entrypoint path does not exist`。
+2. **CLI 需要 `--yes`**，否則非互動環境會停下來問確認。
+3. **CLI 的退出碼不可靠**：「No change found」時仍可能回非 0，應以輸出內容判斷成功。
+4. **CLI 的 `--project-ref` 已被標示 deprecated**（v4 會移除），目前仍可用。
+5. **Management API 執行 SQL 回 201**（不是 200），判斷成功要兩者都算。
+6. **函式根路徑回 404 是正常的** —— 一定要用子路徑測試。
+7. **原始碼路由前綴要對**：`passkey-login` 曾誤寫成 `/passkey`，已修正。
+8. **ALL_in_one.sql 的 GRANT 太寬**，會把 TRUNCATE / TRIGGER 給到前端角色，
+   必須再跑 `006_grant_minimal.sql` 收斂。
+
+---
+
 ## 已完成的事（不用重做）
 
 - ✅ 官網 + Web App 已上線
 - ✅ 舊 `/bl/hub/` 自動轉址到 `/bl/app/`
-- ✅ 004 會員系統資料表已建好
-- ✅ `passkey` 函式已部署
+- ✅ 全部 10 張資料表建立完成，RLS 全部啟用，授權已收斂
+- ✅ 4 個 Edge Function 全部 ACTIVE
+- ✅ `captcha-verify` 實測回 200（Turnstile 測試 key）
+- ✅ `passkey` 實測可簽發 WebAuthn challenge
 - ✅ 全部頁面零 JS 錯誤、零水平溢出

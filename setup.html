@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>設定指引 · BAILAN</title>
+<meta name="description" content="BAILAN 後端部署的圖文指引：Supabase Access Token、API Keys、SQL 執行、Edge Function 部署。">
+<link rel="icon" href="./assets/icon-192.png" sizes="192x192" type="image/png">
+<link rel="stylesheet" href="./assets/style.css">
+<style>
+  :root{--ink:#eaf0ff;--dim:#9fb0d0;--line:rgba(255,255,255,.1);--brand:#5b8cff}
+  body{background:#0a0e1a;color:var(--ink)}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px 100px}
+
+  .hero{padding:70px 0 40px}
+  .hero h1{font-size:clamp(30px,6vw,46px);line-height:1.2;margin:14px 0 14px;letter-spacing:-.5px}
+  .hero p{color:var(--dim);font-size:17px;line-height:1.8;max-width:680px}
+
+  .eyebrow{display:inline-block;font-size:12px;font-weight:700;letter-spacing:2px;color:#7ea6ff;
+    border:1px solid rgba(126,166,255,.35);border-radius:99px;padding:5px 13px;background:rgba(126,166,255,.08)}
+
+  .card{background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:18px;padding:26px;margin:18px 0}
+  .card h2{font-size:21px;margin-bottom:10px;display:flex;align-items:center;gap:11px}
+  .num{width:30px;height:30px;border-radius:50%;background:linear-gradient(140deg,#5b8cff,#8b5cf6);
+    display:grid;place-items:center;font-size:14px;font-weight:800;color:#fff;flex:none}
+  .card p{color:var(--dim);line-height:1.85;font-size:15px;margin:9px 0}
+  .card p b{color:#dce6ff}
+
+  .btn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#5b8cff,#7c5cff);
+    color:#fff;text-decoration:none;font-weight:700;font-size:15px;padding:12px 20px;border-radius:11px;
+    border:1px solid rgba(255,255,255,.14);margin:6px 8px 6px 0;transition:transform .18s}
+  .btn:active{transform:scale(.97)}
+  .btn.ghost{background:rgba(255,255,255,.06);border-color:var(--line);color:var(--ink)}
+
+  .shot{width:100%;border-radius:12px;border:1px solid var(--line);margin:16px 0;display:block}
+
+  .code{background:#080c16;border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:#9ee6b8;
+    overflow-x:auto;margin:12px 0;line-height:1.7;white-space:pre}
+
+  .tip{border-left:3px solid #3ecf8e;background:rgba(62,207,142,.08);border-radius:0 10px 10px 0;
+    padding:13px 17px;margin:16px 0;color:#c4e8d5;font-size:14px;line-height:1.8}
+  .warn{border-left:3px solid #fbbf24;background:rgba(251,191,36,.08);border-radius:0 10px 10px 0;
+    padding:13px 17px;margin:16px 0;color:#f0d9a8;font-size:14px;line-height:1.8}
+
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+  th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line)}
+  th{color:#8fa3c8;font-size:12px;letter-spacing:.6px;font-weight:700}
+  td b{color:#dce6ff}
+
+  .state{display:inline-block;padding:3px 10px;border-radius:6px;font-size:12px;font-weight:700}
+  .ok{background:rgba(62,207,142,.15);color:#3ecf8e}
+  .no{background:rgba(251,113,133,.15);color:#fb7185}
+
+  .back{display:inline-flex;align-items:center;gap:7px;color:#8fa3c8;text-decoration:none;font-size:14px;margin-bottom:8px}
+  hr{border:0;border-top:1px solid var(--line);margin:44px 0}
+  @media(max-width:640px){
+    .card{padding:20px}
+    .hero{padding:44px 0 28px}
+    table{font-size:13px}
+    th,td{padding:9px 7px}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="./index.html" aria-label="BAILAN 首頁">
+      <span class="logo-mark">B</span><span class="logo-txt">BAILAN</span>
+    </a>
+    <nav class="nav-links" aria-label="主選單">
+      <a href="./app/">產品群入口</a>
+      <a href="./index.html#ecosystem">生態系</a>
+      <a href="./blueprint.html">藍圖文件</a>
+    </nav>
+    <a class="nav-cta" href="./app/">開啟 Hub</a>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="hero">
+    <span class="eyebrow">SETUP GUIDE · 設定指引</span>
+    <h1>後端已經接好了，<br>這份留著當日後參考</h1>
+    <p>部署已在 <b>2026-12-04</b> 完成。下面保留完整流程，<br>
+       之後要更新資料表或函式時照著走一次就行。</p>
+  </div>
+
+  <!-- 現況 -->
+  <div class="card">
+    <h2><span class="num">✓</span>目前做到哪裡了</h2>
+    <table>
+      <tr><th>項目</th><th>狀態</th><th>說明</th></tr>
+      <tr><td>官網 + Web App</td><td><span class="state ok">已完成</span></td><td>已上線，不用動</td></tr>
+      <tr><td>會員系統資料表</td><td><span class="state ok">已完成</span></td><td>profiles · passkeys · login_events · passkey_challenges</td></tr>
+      <tr><td>產品線資料表</td><td><span class="state ok">已完成</span></td><td>CLOUD / KNOW / STORE / AI 共 10 張表，RLS 全開</td></tr>
+      <tr><td>Edge Function（4 個）</td><td><span class="state ok">已完成</span></td><td>passkey · passkey-login · captcha-verify · apps-api</td></tr>
+      <tr><td>初始商品</td><td><span class="state ok">已完成</span></td><td>STORE 7 筆方案已寫入</td></tr>
+    </table>
+
+    <img class="shot" src="./docs/guide/03-deploy-done.png" alt="部署完成總覽：10 張資料表、4 個 Edge Function、7 筆初始商品全部 READY">
+
+    <div class="warn">
+      ⚠️ <b>請把 Access Token 刪掉。</b>回到 <a href="https://supabase.com/dashboard/account/tokens" target="_blank" rel="noopener">Personal Access Tokens</a> 頁面，刪掉那個 <code>sbp_</code> 開頭的 token。它等於你 Supabase 帳號的管理權限，部署已完成就沒用了。
+    </div>
+  </div>
+
+  <!-- 步驟一 -->
+  <div class="card">
+    <h2><span class="num">1</span>取得 Access Token（管理權限）</h2>
+    <p>這一串 token 等於你 Supabase 帳號的管理權限，我用它來自動部署資料表和函式。<b>下次更新時才需要再取一次。</b></p>
+
+    <a class="btn" href="https://supabase.com/dashboard/account/tokens" target="_blank" rel="noopener">
+      🔗 開啟 Personal Access Tokens
+    </a>
+    <a class="btn ghost" href="https://supabase.com/dashboard/account/tokens" target="_blank" rel="noopener">複製這個網址</a>
+
+    <img class="shot" src="./docs/guide/01-supabase-token.png" alt="Supabase Personal Access Tokens 頁面，標示綠色 Generate new token 按鈕位置">
+
+    <div class="tip">
+      <b>照圖做：</b>點綠色 <b>Generate new token</b> → 名字隨便填（例如 <code>bailan-deploy</code>）→
+      按 Generate token → 複製那串以 <code>sbp_</code> 開頭的文字 → 貼回對話框給我。
+    </div>
+    <div class="warn">
+      ⚠️ 那串 token 只顯示一次，關掉視窗就看不到。請先複製。<br>
+      ⚠️ 貼完請回同一頁把它刪掉（Actions 欄可以刪），我不需要它留著。
+    </div>
+  </div>
+
+  <!-- 步驟二 -->
+  <div class="card">
+    <h2><span class="num">2</span>或者：直接拿 secret key</h2>
+    <p>如果第 1 步不好找，也可以從專案設定拿金鑰。</p>
+
+    <a class="btn" href="https://supabase.com/dashboard/project/uvrtwknwoodgvywvztgv/settings/api" target="_blank" rel="noopener">
+      🔗 開啟 Project Settings → API
+    </a>
+
+    <img class="shot" src="./docs/guide/02-supabase-api-keys.png" alt="Supabase API Keys 頁面，標示 sb_secret 那一列與 Reveal / Copy 按鈕位置">
+
+    <div class="tip">
+      <b>差別：</b>方式 1（token）我全部自動做；方式 2（secret key）需要你自己在 Dashboard 貼 4 個函式的 secrets，比較麻煩。
+      <b>建議走第 1 步。</b>
+    </div>
+  </div>
+
+  <!-- 步驟三 -->
+  <div class="card">
+    <h2><span class="num">3</span>我這邊會做的事</h2>
+    <p>你把 token 貼給我之後，我會自動跑完這些（<b>2026-12-04 已全部執行完成</b>）：</p>
+    <table>
+      <tr><th>動作</th><th>內容</th><th>結果</th></tr>
+      <tr><td>執行 SQL</td><td><b>sql/ALL_in_one.sql</b> — 建立全部 10 張資料表，含 RLS 與權限</td><td><span class="state ok">已完成</span></td></tr>
+      <tr><td>授權收斂</td><td><b>sql/006_grant_minimal.sql</b> — 收回多餘的 TRUNCATE / TRIGGER / REFERENCES</td><td><span class="state ok">已完成</span></td></tr>
+      <tr><td>部署函式</td><td><code>passkey</code>、<code>passkey-login</code>、<code>captcha-verify</code>、<code>apps-api</code></td><td><span class="state ok">ACTIVE</span></td></tr>
+      <tr><td>寫入 secrets</td><td>service_role、WEBAUTHN_RP_ID、WEBAUTHN_ORIGINS、CAPTCHA_PROVIDER</td><td><span class="state ok">已完成</span></td></tr>
+      <tr><td>驗證</td><td>逐項測試資料表、RLS、函式端點、captcha 驗證、初始商品</td><td><span class="state ok">全數通過</span></td></tr>
+    </table>
+    <div class="code">cd bl
+export SUPABASE_ACCESS_TOKEN=你的token
+./tools/deploy.sh</div>
+    <p>這支腳本在 <b>tools/deploy.sh</b>，我已經寫好並實際跑過，你也可以自己跑。</p>
+  </div>
+
+  <hr>
+
+  <!-- 手動備案 -->
+  <div class="card">
+    <h2><span class="num">!</span>完全手動的做法</h2>
+    <p>如果你想自己來，或 token 不方便給我：</p>
+
+    <h3 style="font-size:16px;margin:20px 0 6px">① 執行 SQL</h3>
+    <a class="btn ghost" href="https://supabase.com/dashboard/project/uvrtwknwoodgvywvztgv/sql" target="_blank" rel="noopener">🔗 開啟 SQL Editor</a>
+    <a class="btn ghost" href="https://raw.githubusercontent.com/bbailan/bl/main/sql/ALL_in_one.sql" target="_blank" rel="noopener">📄 開啟 ALL_in_one.sql</a>
+    <p>在 SQL Editor 貼上 ALL_in_one.sql 的內容，按 <b>Run</b>。可重複執行，不會出錯。</p>
+
+    <h3 style="font-size:16px;margin:20px 0 6px">② 部署 Edge Functions</h3>
+    <a class="btn ghost" href="https://supabase.com/dashboard/project/uvrtwknwoodgvywvztgv/functions" target="_blank" rel="noopener">🔗 開啟 Edge Functions</a>
+    <table>
+      <tr><th>函式</th><th>需要的 secrets</th></tr>
+      <tr><td><b>passkey</b><br><b>passkey-login</b></td>
+        <td>SUPABASE_URL · SUPABASE_ANON_KEY · SUPABASE_SERVICE_ROLE_KEY · WEBAUTHN_RP_ID=<code>bbailan.github.io</code> · WEBAUTHN_RP_NAME=<code>BAILAN ID</code> · WEBAUTHN_ORIGINS=<code>https://bbailan.github.io</code></td></tr>
+      <tr><td><b>captcha-verify</b></td>
+        <td>SUPABASE_URL · SUPABASE_ANON_KEY · SUPABASE_SERVICE_ROLE_KEY · CAPTCHA_PROVIDER=<code>turnstile</code> · TURNSTILE_SECRET_KEY</td></tr>
+      <tr><td><b>apps-api</b></td>
+        <td>SUPABASE_URL · SUPABASE_SERVICE_ROLE_KEY · AI_API_URL · AI_API_KEY · AI_MODEL=<code>gpt-4o-mini</code></td></tr>
+    </table>
+    <p>SUPABASE_URL = <code>https://uvrtwknwoodgvywvztgv.supabase.co</code></p>
+    <div class="warn">
+      AI_API_KEY 是選配的（給 AI 對話功能用）。沒有它，其他功能照常運作，只是 AI 分頁會顯示未設定。
+    </div>
+  </div>
+
+  <div class="card" style="text-align:center">
+    <p style="margin-bottom:16px">還有問題可以直接問我，附上截圖最快。</p>
+    <a class="btn" href="./app/">開啟 Web App</a>
+    <a class="btn ghost" href="./index.html">回官網</a>
+    <a class="btn ghost" href="./blueprint.html">藍圖文件</a>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">→</span>下一步</h2>
+    <table>
+      <tr><th>#</th><th>要做的事</th><th>位置</th></tr>
+      <tr><td>1</td><td>刪掉那個 <code>sbp_</code> Access Token</td><td><a href="https://supabase.com/dashboard/account/tokens" target="_blank" rel="noopener">Personal Access Tokens</a></td></tr>
+      <tr><td>2</td><td>綁定 Passkey（指紋 / Face ID）</td><td>Web App → 帳號 → 安全</td></tr>
+      <tr><td>3</td><td>測試 CLOUD 上傳 / KNOW 筆記 / STORE 訂單</td><td>Web App → 對應分頁</td></tr>
+      <tr><td>4</td><td>（選配）設定 AI 金鑰</td><td>Edge Functions → apps-api → Secrets</td></tr>
+    </table>
+    <div class="tip">
+      <b>AI 對話要先設定：</b>到 Supabase Dashboard → Edge Functions → apps-api → Secrets 加上
+      <code>AI_API_URL</code>、<code>AI_API_KEY</code>、<code>AI_MODEL</code>（預設 gpt-4o-mini）。沒有這三個，其他功能照常運作，只是 AI 分頁會顯示未設定。
+    </div>
+    <div class="tip">
+      <b>已實測通過：</b>註冊 → 自動建立 profile（含會員編號）→ RLS 生效 → WebAuthn challenge 可簽發 → captcha 驗證回 200。
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

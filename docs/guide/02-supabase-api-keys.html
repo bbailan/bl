@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{width:900px;background:#0f0f0f;font-family:"Noto Sans CJK TC","Noto Sans CJK SC",sans-serif;color:#eee}
+  .browser{background:#1a1a1a;border:1px solid #333;border-radius:12px;margin:16px;overflow:hidden}
+  .bar{display:flex;align-items:center;gap:8px;background:#222;padding:10px 14px;border-bottom:1px solid #333}
+  .dot{width:11px;height:11px;border-radius:50%}
+  .url{flex:1;background:#111;border:1px solid #3a3a3a;border-radius:6px;padding:6px 12px;font-size:13px;color:#3ecf8e;font-family:ui-monospace,monospace}
+  .top{display:flex;align-items:center;gap:10px;padding:16px 24px;border-bottom:1px solid #2a2a2a}
+  .logo{width:26px;height:26px;border-radius:7px;background:#3ecf8e;display:grid;place-items:center;font-weight:800;color:#0f0f0f;font-size:13px}
+  .top span{font-size:14px;color:#ccc}
+  .body{padding:26px 40px 32px}
+  h1{font-size:25px;font-weight:700;margin-bottom:20px}
+  h2{font-size:14px;color:#8a8a8a;letter-spacing:.6px;margin:22px 0 10px;font-weight:700}
+  .row{display:flex;align-items:center;gap:14px;padding:15px 18px;border:1px solid #333;border-radius:10px;margin-bottom:10px;background:#161616}
+  .row.hi{border-color:#3ecf8e;background:#14251d}
+  .rowname{font-family:ui-monospace,monospace;font-size:14px;font-weight:700;width:170px}
+  .rowkey{flex:1;font-family:ui-monospace,monospace;font-size:12px;color:#777;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rowact{font-size:12px;color:#3ecf8e;border:1px solid #2a5a45;border-radius:6px;padding:5px 10px}
+  .badge{font-size:11px;padding:3px 8px;border-radius:5px;font-weight:700;margin-left:8px}
+  .b-warn{background:#4a2a12;color:#ffab5e}
+  .b-ok{background:#123524;color:#3ecf8e}
+  .arrow{color:#ff4d4d;font-size:17px;font-weight:700;margin-left:8px}
+  .tip{margin-top:24px;border:1px solid #3ecf8e;border-left:4px solid #3ecf8e;border-radius:8px;padding:14px 18px;background:#14251d}
+  .tip b{color:#3ecf8e;font-size:15px}
+  .tip p{font-size:13px;color:#b8d8c8;margin-top:7px;line-height:1.7}
+  .warn{margin-top:12px;font-size:12px;color:#8a8a8a;text-align:center}
+  .sep{height:1px;background:#2a2a2a;margin:26px 0}
+  .alt{font-size:13px;color:#999;background:#181818;border:1px dashed #3a3a3a;border-radius:10px;padding:16px 18px;line-height:1.9}
+  .alt b{color:#eee}
+  code{background:#0d0d0d;padding:2px 6px;border-radius:4px;color:#3ecf8e;font-family:ui-monospace,monospace;font-size:12px}
+</style>
+</head>
+<body>
+<div class="browser">
+  <div class="bar">
+    <div class="dot" style="background:#ff5f57"></div>
+    <div class="dot" style="background:#febc2e"></div>
+    <div class="dot" style="background:#28c840"></div>
+    <div class="url">https://supabase.com/dashboard/project/uvrtwknwoodgvywvztgv/settings/api</div>
+  </div>
+  <div class="top"><div class="logo">S</div><span>Project Settings → API Keys</span></div>
+  <div class="body">
+    <h1>API Keys</h1>
+
+    <h2>PUBLISHABLE KEY（你已經有，不用再拿）</h2>
+    <div class="row">
+      <div class="rowname">sb_publishable</div>
+      <div class="rowkey">sb_publishable_vCdG6cedocRh4qxHr01UfQ_wBX_CuAl</div>
+      <span class="badge b-ok">前端用 · 已公開</span>
+    </div>
+
+    <h2>SECRET KEYS（需要這個 ↓）</h2>
+    <div class="row hi">
+      <div class="rowname">sb_secret</div>
+      <div class="rowkey">sbp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxx</div>
+      <span class="badge b-warn">後端用 · 絕對公開</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:12px">
+      <div class="rowact" style="font-size:13px;padding:8px 14px">Reveal / 顯示</div>
+      <div class="rowact" style="font-size:13px;padding:8px 14px">Copy</div>
+      <span class="arrow">← 點這兩個</span>
+    </div>
+
+    <div class="sep"></div>
+
+    <div class="tip">
+      <b>方式二：只要 secret key 也行</b>
+      <p>如果上面這個頁面不好找，回到上一則訊息的方法 A 產生 <code>sbp_</code> token 給我，<br>我就能自己把所有事情做完（含設定 secrets）。<b>兩種方式擇一即可。</b></p>
+    </div>
+
+    <div class="alt">
+      <b>兩種方式差別</b><br>
+      <b>方式 A（Access Token）</b> → 我全部自動做，你只貼一串字<br>
+      <b>方式 B（secret key）</b> → 需要你自己在 Dashboard 貼 4 個函式的 secrets，較麻煩<br>
+      <span style="color:#3ecf8e">👉 建議走方式 A</span>
+    </div>
+
+    <div class="warn">⚠️ secret key 相當於資料庫全部權限，千萬不要貼到公開的地方、也不要推上 GitHub</div>
+  </div>
+</div>
+</body>
+</html>

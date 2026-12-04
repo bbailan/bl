@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{width:900px;background:#0f0f0f;font-family:"Noto Sans CJK TC","Noto Sans CJK SC",sans-serif;color:#eee}
+  .browser{background:#1a1a1a;border:1px solid #333;border-radius:12px;margin:16px;overflow:hidden}
+  .bar{display:flex;align-items:center;gap:8px;background:#222;padding:10px 14px;border-bottom:1px solid #333}
+  .dot{width:11px;height:11px;border-radius:50%}
+  .url{flex:1;background:#111;border:1px solid #3a3a3a;border-radius:6px;padding:6px 12px;font-size:13px;color:#3ecf8e;font-family:ui-monospace,monospace}
+  .page{background:#1a1a1a;padding:0}
+  .top{display:flex;align-items:center;gap:10px;padding:16px 24px;border-bottom:1px solid #2a2a2a}
+  .logo{width:26px;height:26px;border-radius:7px;background:#3ecf8e;display:grid;place-items:center;font-weight:800;color:#0f0f0f;font-size:13px}
+  .top span{font-size:14px;color:#ccc}
+  .body{padding:28px 40px 34px}
+  h1{font-size:27px;font-weight:700;margin-bottom:8px}
+  .sub{font-size:13px;color:#7a7a7a;margin-bottom:26px}
+  .btnrow{display:flex;align-items:center;gap:16px;margin-bottom:26px}
+  .btn{background:#3ecf8e;color:#0f0f0f;font-size:15px;font-weight:700;padding:11px 20px;border-radius:8px}
+  .circle{position:relative}
+  .circle:after{content:'';position:absolute;inset:-9px;border:3px solid #ff4d4d;border-radius:13px}
+  .arrow{color:#ff4d4d;font-size:17px;font-weight:700}
+  .card{border:1px solid #333;border-radius:10px;overflow:hidden}
+  .thead{display:grid;grid-template-columns:1fr 200px 160px;background:#222;padding:11px 20px;font-size:12px;color:#888;font-weight:700;letter-spacing:.5px}
+  .trow{padding:26px 20px}
+  .trow b{font-size:16px}
+  .trow small{display:block;color:#777;font-size:13px;margin-top:6px}
+  .tip{margin-top:26px;border:1px solid #3ecf8e;border-left:4px solid #3ecf8e;border-radius:8px;padding:14px 18px;background:#14251d}
+  .tip b{color:#3ecf8e;font-size:16px}
+  .tip p{font-size:13px;color:#b8d8c8;margin-top:7px;line-height:1.7}
+  .warn{margin-top:12px;font-size:12px;color:#8a8a8a;text-align:center}
+  .step{display:inline-block;background:#3ecf8e;color:#0f0f0f;width:24px;height:24px;border-radius:50%;text-align:center;line-height:24px;font-weight:800;font-size:14px;margin-right:8px}
+</style>
+</head>
+<body>
+<div class="browser">
+  <div class="bar">
+    <div class="dot" style="background:#ff5f57"></div>
+    <div class="dot" style="background:#febc2e"></div>
+    <div class="dot" style="background:#28c840"></div>
+    <div class="url">https://supabase.com/dashboard/account/tokens</div>
+  </div>
+  <div class="page">
+    <div class="top"><div class="logo">S</div><span>Dashboard / Account / Personal Access Tokens</span></div>
+    <div class="body">
+      <h1>Personal Access Tokens</h1>
+      <div class="sub">Tokens you generate can be used to authenticate with the Supabase CLI and Management API.</div>
+
+      <div class="btnrow">
+        <div class="circle"><div class="btn">Generate new token</div></div>
+        <div class="arrow">← 點這個綠色按鈕</div>
+      </div>
+
+      <div class="card">
+        <div class="thead"><span>NAME</span><span>CREATED</span><span>ACTIONS</span></div>
+        <div class="trow"><b>No tokens yet</b><small>Generate a token to get started.</small></div>
+      </div>
+
+      <div class="tip">
+        <b><span class="step">1</span>點綠色按鈕後，會跳出視窗要你填名字</b>
+        <p>名字隨便填（例如 <code>bailan-deploy</code>），然後按 <b>Generate token</b></p>
+      </div>
+      <div class="tip">
+        <b><span class="step">2</span>複製那串以 sbp_ 開頭的文字</b>
+        <p>它只會顯示一次！關掉視窗就看不到了，請先複製再關閉。</p>
+      </div>
+      <div class="tip">
+        <b><span class="step">3</span>回到這裡貼給我</b>
+        <p>我拿到後會自動部署資料表 + 4 個 Edge Function，不用你再動手。</p>
+      </div>
+
+      <div class="warn">⚠️ 這串 token 相當於你 Supabase 帳號的管理權限，貼完請之後把它刪掉（同一頁可以刪）</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
