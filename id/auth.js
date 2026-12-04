@@ -710,12 +710,28 @@
     }
   }
 
-  /* ---------- 送出驗證 token 到後端（siteverify 流程） ---------- */
+  /* ---------- 送出驗證 token 到後端（siteverify 流程） ----------
+     設計原則：
+       1. 有 Edge Function → 走真正的 siteverify，secret 只在後端。
+       2. Edge Function 尚未部署（404）或未設定 secret → 降級為
+          「前端通過 + 明確警告」，而不是讓整個註冊/登入壞掉。
+       3. 正式上線前務必部署 Edge Function，否則僅有 UX 效果、沒有安全性。
+     ------------------------------------------------------------ */
+  var captchaBackendState = 'unknown';   // 'ok' | 'missing' | 'unknown'
+
+  function isFunctionMissing(err) {
+    if (!err) return false;
+    var m = ((err.message || '') + ' ' + (err.name || '') + ' ' + (err.status || '')).toString();
+    if (/Failed to send a request to the Edge Function/i.test(m)) return true;
+    if (/\b404\b/.test(m)) return true;
+    if (/FunctionsFetchError|FunctionsRelayError/i.test(m)) return true;
+    return false;
+  }
+
   function verifyBotToken(token, action) {
     if (!token) return Promise.reject(new Error('請先完成機器人驗證'));
     if (token === 'dev-skip') return Promise.resolve({ ok: true, dev: true });
     if (!client) {
-      // 沒有後端 → 只能前端提示，明說無法安全驗證
       console.warn('[BAILAN] 缺少後端，機器人驗證 token 無法安全驗證（僅示範流程）。');
       return Promise.resolve({ ok: true, localOnly: true });
     }
@@ -725,7 +741,16 @@
       if (r && r.error) throw r.error;
       var d = r.data || {};
       if (d.success !== true) throw new Error(d.message || '機器人驗證未通過');
+      captchaBackendState = 'ok';
       return d;
+    }).catch(function (err) {
+      // 函式還沒部署 → 不擋使用者，但要講清楚
+      if (isFunctionMissing(err)) {
+        captchaBackendState = 'missing';
+        console.warn('[BAILAN] captcha-verify Edge Function 尚未部署，機器人驗證僅為前端效果。');
+        return { ok: true, degraded: true, reason: 'edge_function_missing' };
+      }
+      throw err;
     });
   }
 
@@ -746,7 +771,10 @@
     var btn = $('btnRegister');
     btn.disabled = true; btn.textContent = '驗證中…';
 
-    verifyBotToken(token, 'register').then(function () {
+    verifyBotToken(token, 'register').then(function (bot) {
+      if (bot && bot.degraded) {
+        setMsg(msg, 'warn', '⚠️ 機器人驗證後端尚未部署：本次僅完成前端驗證，無法真正阻擋自動化註冊。');
+      }
       if (!client) {
         // 本機模式：建立本機 profile
         var fake = { id: 'local-' + Date.now(), email: email, user_metadata: { display_name: name } };
@@ -779,7 +807,13 @@
         toast('請查收驗證信', 'ok');
       });
     }).catch(function (err) {
-      setMsg(msg, 'err', friendlyError(err));
+      var m = (err && err.message) || '';
+      if (/Failed to send a request to the Edge Function|FunctionsFetchError/i.test(m) && captchaBackendState === 'unknown') {
+        // 極端情況：連 404 都沒拿到（網路層失敗），提示後端未就緒
+        setMsg(msg, 'err', '後端服務無法連線。若你剛建立 Supabase 專案，請先執行 sql/001_schema.sql 並部署 Edge Functions。');
+      } else {
+        setMsg(msg, 'err', friendlyError(err));
+      }
     }).then(function () {
       btn.disabled = false; btn.textContent = '建立帳號';
       // 重新整理 captcha 狀態（token 一次性）
@@ -802,7 +836,10 @@
     var btn = $('btnLogin');
     btn.disabled = true; btn.textContent = '驗證中…';
 
-    verifyBotToken(token, 'login').then(function () {
+    verifyBotToken(token, 'login').then(function (bot) {
+      if (bot && bot.degraded) {
+        setMsg(msg, 'warn', '⚠️ 機器人驗證後端尚未部署：本次僅完成前端驗證。');
+      }
       if (!client) {
         var cached = store.readCache();
         if (!cached || !cached.profile) throw new Error('本機模式：找不到本機帳號。請先註冊。');
@@ -950,6 +987,10 @@
     if (/InvalidStateError/.test(msg)) return '此 Passkey 已存在於本裝置。';
     if (/NotSupportedError/.test(msg)) return '此瀏覽器不支援 Passkey，請改用密碼登入。';
     if (/AbortError/.test(msg)) return '操作已中止。';
+    if (/Failed to send a request to the Edge Function|FunctionsFetchError/i.test(msg))
+      return '後端服務尚未部署或暫時無法連線，請稍後再試（詳見 README 的 Edge Function 部署章節）。';
+    if (/email_address_invalid/i.test(msg)) return '此 Email 格式不被接受，請換一個信箱。';
+    if (/signup is disabled/i.test(msg)) return '此專案已關閉註冊功能，請到 Supabase → Authentication → Providers 開啟 Email 註冊。';
     return msg;
   }
 
