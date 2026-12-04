@@ -133,14 +133,22 @@ supabase functions deploy passkey --no-verify-jwt
 
 #### 還缺的一步
 
-`captcha` 目前會回 `{"error":"secret_not_configured"}`，因為尚未設定 `TURNSTILE_SECRET_KEY`。到 <https://dash.cloudflare.com> → Turnstile → 建立 site → 取得 secret 後：
+目前用的是 Cloudflare 官方**測試 secret**（`1x0000000000000000000000000000000AA`），對應 `id/config.js` 裡的測試 sitekey。這組 key 對任何 token 都回 `success: true`，**只能驗證串接是否正常，不能阻擋機器人**。
+
+正式上線要換成自己的：
+
+1. <https://dash.cloudflare.com> → **Turnstile** → **Add site**
+2. Domain 填 `bbailan.github.io`
+3. Widget Mode 選 **Managed**
+4. 複製 **Site Key**（`0x4AAAAAAA...`）→ 貼到 `id/config.js` 的 `captcha.turnstileSiteKey`
+5. 複製 **Secret Key** → 設定到 Supabase：
 
 ```bash
 supabase secrets set TURNSTILE_SECRET_KEY=0x4AAAAAAA...
 supabase secrets set CAPTCHA_ALLOWED_HOSTNAMES=bbailan.github.io
 ```
 
-同時把 sitekey 填到 `id/config.js` 的 `captcha.turnstileSiteKey`，並把 `provider` 從 `none` 改成 `turnstile`。
+> `CAPTCHA_ALLOWED_HOSTNAMES` 是可選的第二道防線。設定後會比對 Turnstile 回傳的 `hostname`，防止有人拿你的 sitekey 在其他網域使用。**注意：測試 key 的 hostname 固定是 `example.com`，所以使用測試 key 時不要設這個白名單，否則會全部被擋。**
 
 ## 安全紅線
 
