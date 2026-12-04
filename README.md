@@ -11,8 +11,21 @@ BAILAN（擺爛科技）是「一個品牌，旗下多種數位產品，一個�
 | 路徑 | 內容 | 說明 |
 |---|---|---|
 | `/index.html` | 集團官網首頁 | 品牌門面、產品矩陣、三階段路線圖 |
+| `/app/` | **產品群 Web App** | 可加入主畫面的 App 殼：應用圖示網格、分類、搜尋、登入狀態 |
 | `/blueprint.html` | 品牌與技術發展藍圖 | 顧問交付文件：定位、SSO 架構、落地規劃、使用條款 |
 | `/id/` | BAILAN ID 登入中心 | 真正可運作的會員系統（Email 密碼 + Passkey + 機器人驗證） |
+
+### 兩個網址
+
+線上部署後（假設 GitHub Pages 網址為 `https://bbailan.github.io/bl/`）：
+
+| 用途 | 網址 | 加入主畫面後 |
+|---|---|---|
+| **官網**（說明品牌） | `https://bbailan.github.io/bl/` | 一般網頁 |
+| **Web App**（日常使用） | `https://bbailan.github.io/bl/app/` | 獨立 App 圖示，全屏無網址列 |
+
+兩個都可以各自「加入主畫面」。Web App 裡的「管理 → 官方網站」可隨時跳回官網。
+舊的 `/bl/hub/` 會自動轉址到 `/bl/app/`，舊連結不會壞。
 
 ## 檔案結構
 
@@ -31,17 +44,22 @@ bl/
 │   ├── icon-512.png              PWA 圖示 512（中央圖形）
 │   ├── icon-1024.png             高解析圖示 1024
 │   └── apple-touch-icon.png      iOS 主畫面圖示 180
-├── hub/                           ★ 產品群入口（所有產品的單一入口）
-│   ├── index.html                Hub 主頁
-│   ├── hub.css                   Hub 專用樣式
-│   ├── hub.js                    Hub 邏輯（registry 載入 / 搜尋 / 登入狀態）
+├── app/                           ★★ 產品群 Web App（可加入主畫面的 App 殼）
+│   ├── index.html                App 主頁（4 個分頁：應用 / 工具 / 帳號 / 管理）
+│   ├── app.css                   App 專用樣式（深色玻璃 + 大圓角圖示網格）
+│   ├── app.js                    App 邏輯（分頁路由 / registry / 搜尋 / 登入）
 │   ├── apps.registry.json        ★★ 產品清單（新增產品只改這一個檔）
 │   ├── apps.registry.schema.json registry 的 JSON Schema（編輯器自動補完）
-│   └── manifest.webmanifest      Hub 的 PWA manifest
+│   └── manifest.webmanifest      App 的 PWA manifest
+├── hub/                           舊入口（已遷移，保留為自動轉址頁）
+│   ├── index.html                → 自動轉址到 /app/
+│   └── ...                       舊版樣式與邏輯（保留備查）
 ├── apps/                          各產品線子站（由 registry 自動產生）
 │   ├── _template.html            子站範本
 │   ├── app.css / app.js          子站共用樣式與邏輯
-│   ├── cloud/  know/  tools/  store/  ai/   自動產生的子站
+│   ├── data.js                   子站共用資料層（BAILAN_API：rest / fn / onAuth）
+│   ├── cloud/                    ★ BAILAN CLOUD 完整工作區（手寫，含 cloud.js / cloud.css）
+│   └── know/  tools/  store/  ai/   自動產生的子站
 ├── tools/
 │   └── build-apps.js              從 registry 產生子站（npm run build）
 ├── package.json                   npm run build
@@ -51,7 +69,8 @@ bl/
 │   ├── auth.js                   認證核心邏輯（資料層 / CAPTCHA / Passkey）
 │   └── config.js                 ★ 前端設定（貼 Supabase URL + publishable key）
 ├── sql/
-│   ├── 004_bootstrap.sql         ★ 一鍵初始化（001+003 合併，可重複執行，建議用這份）
+│   ├── 004_bootstrap.sql         ★ 一鍵初始化（001+003 合併，可重複執行，必須先跑）
+│   ├── 005_apps.sql              ★ 第二階段資料表 + GRANT（CLOUD/KNOW/STORE/AI，必須後跑）
 │   ├── 001_schema.sql            建表 SQL（RLS + GRANT + POLICY）
 │   ├── 002_functions_deploy.sql  Edge Function 部署指令
 │   └── 003_passkey_challenges.sql Passkey challenge 表 + 驗證指令
@@ -66,7 +85,7 @@ bl/
 
 整套架構的核心：**新增一個產品只需要動一個檔案。**
 
-### 步驟 1 · 在 `hub/apps.registry.json` 加一筆
+### 步驟 1 · 在 `app/apps.registry.json` 加一筆
 
 ```json
 {
@@ -110,21 +129,64 @@ git add -A && git commit -m "feat: 新增 BAILAN 新產品" && git push
 
 | 想做的事 | 改哪裡 |
 |---|---|
-| 新增產品 | `hub/apps.registry.json` 加一筆 → `npm run build` |
-| 調整某產品的文案 | `hub/apps.registry.json` 對應那一筆 |
-| 換整體視覺風格 | `hub/hub.css` |
+| 新增產品 | `app/apps.registry.json` 加一筆 → `npm run build` |
+| 調整某產品的文案 | `app/apps.registry.json` 對應那一筆 |
+| 換整體視覺風格 | `app/app.css` |
 | 調整子站外觀 | `apps/app.css` |
 | 調整子站內容（功能卡說明、規格表） | `apps/app.js` 的 `SPECS` / `FEATURE_DESC` |
-| 加一頁新頁面（不是產品線） | 直接在 `apps/` 下建資料夾，於 `hub/apps.registry.json` 用 `url` 指過去 |
+| 加一頁新頁面（不是產品線） | 直接在 `apps/` 下建資料夾，於 `app/apps.registry.json` 用 `url` 指過去 |
 
 ### 命名規則
 
 | 欄位 | 規則 |
 |---|---|
 | `key` | 小寫字母 + 數字 + 連字號，同時是 `apps/<key>/` 的目錄名 |
-| `url` | 必須相對於 `hub/`，所以以 `../` 開頭 |
-| `category` | `core` / `storage` / `knowledge` / `utility` / `commerce` / `ai` |
+| `url` | 必須相對於 `app/`，所以以 `../` 開頭 |
+| `category` | `core` / `storage` / `knowledge` / `utility` / `commerce` / `ai` / `personal` |
 | `status` | `live`（已啟用）/ `beta`（測試中）/ `planned`（規劃中） |
+
+## 新增一個 App
+
+**只有一個資料來源：`app/apps.registry.json`。** 加一筆紀錄，Web App 就多一張圖示——
+不用改任何 HTML、任何 CSS、任何 JS。
+
+```json
+{
+  "key": "notes",
+  "name": "BAILAN NOTES",
+  "icon": "doc",
+  "url": "../apps/notes/",
+  "tagline": { "zh": "筆記 · 速記", "en": "Notes · Quick capture" },
+  "desc": {
+    "zh": "說明文字",
+    "en": "Description text"
+  },
+  "category": "knowledge",
+  "status": "live",
+  "statusLabel": { "zh": "已啟用", "en": "Live" },
+  "features": [
+    { "zh": "功能一", "en": "Feature one" }
+  ],
+  "requiresLogin": true,
+  "accent": "#a78bfa"
+}
+```
+
+| 欄位 | 必要 | 說明 |
+|---|---|---|
+| `key` | ✅ | 唯一識別碼，小寫字母/數字/連字號 |
+| `name` | ✅ | 顯示名稱（不隨語言切換） |
+| `icon` | ✅ | `assets/icons.js` 裡的 key（`id`/`cloud`/`know`/`tools`/`store`/`ai`/`doc`/`link`/`phone`…），找不到就用 emoji |
+| `url` | ✅ | 相對於 `app/`，所以以 `../` 開頭 |
+| `tagline` / `desc` | 建議 | `{ zh, en }` 雙語物件 |
+| `category` | 建議 | 對應 `categoryLabels` 的 key；新分類要一併加到 `categoryLabels` |
+| `status` | ✅ | `live` / `beta` / `planned` |
+| `requiresLogin` | ✅ | `true` 則未登入時圖示會變淡並加上鎖頭 |
+| `accent` | 建議 | 主題色（hex），決定圖示底色與光暈 |
+
+改完存檔、推上 GitHub，Web App 重新整理就會出現新圖示。
+（若該 App 有自己的頁面，另外在 `apps/<key>/` 放一個 `index.html`，
+或跑 `npm run build` 讓 `tools/build-apps.js` 從 registry 產生子站。）
 
 ## ⚠️ 重要：資料現在在哪裡
 
@@ -138,6 +200,7 @@ git add -A && git commit -m "feat: 新增 BAILAN 新產品" && git push
 | Email 密碼註冊/登入 | ⚠️ 會打 Supabase，但表還沒建 | 執行 `sql/004_bootstrap.sql` |
 | 機器人驗證「後端」驗證 | ✅ 已部署，缺 secret 時明確報錯 | 設定 `TURNSTILE_SECRET_KEY` |
 | Passkey 登入 | ✅ 已部署並通過端到端測試 | 已完成 |
+| BAILAN CLOUD 檔案工作區 | ✅ 前端完整（登入後自動切換） | 需 `cloud_files` 表 + `apps-api` Edge Function |
 
 未接資料表時，App 會自動降級並在畫面上明確標示，不會假裝成功。
 
@@ -152,15 +215,22 @@ git add -A && git commit -m "feat: 新增 BAILAN 新產品" && git push
 
 ### 步驟 2：建立資料表
 
-到 **SQL Editor → New query**，貼上並執行：
+到 **SQL Editor → New query**，**依序貼上並執行兩份**：
 
-**只需要一份：`sql/004_bootstrap.sql`**（已把 001 + 003 合併，可重複執行）
+| 順序 | 檔案 | 內容 |
+|---|---|---|
+| ① | `sql/004_bootstrap.sql` | `profiles` / `passkeys` / `login_events` / `passkey_challenges` |
+| ② | `sql/005_apps.sql` | `cloud_files` / `know_notes` / `store_products` / `store_orders` / `ai_conversations` / `ai_messages` |
 
-或直接用這個連結複製內容：
-<https://raw.githubusercontent.com/bbailan/bl/main/sql/004_bootstrap.sql>
+> 兩份都可重複執行（idempotent）。`005` 依賴 `004` 建立的 `profiles`，所以順序不能顛倒。
+> 005 內含 **GRANT 授權**——少了這段，前端會拿到 `permission denied for table ...`，第二階段功能全部失效。
 
-執行後最下方會列出四張表的 `rowsecurity`，應全為 `t`：
-`profiles` / `passkeys` / `login_events` / `passkey_challenges`
+直接用連結複製內容：
+- <https://raw.githubusercontent.com/bbailan/bl/main/sql/004_bootstrap.sql>
+- <https://raw.githubusercontent.com/bbailan/bl/main/sql/005_apps.sql>
+
+執行後最下方會列出各表的 `rowsecurity`，除了 `store_products`（公開商品目錄）之外應全為 `t`：
+`profiles` / `passkeys` / `login_events` / `passkey_challenges` / `cloud_files` / `know_notes` / `store_orders` / `ai_conversations` / `ai_messages`
 
 ### 步驟 3：設定前端
 

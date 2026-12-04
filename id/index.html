@@ -13,6 +13,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="../assets/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/i18n.css">
 <link rel="stylesheet" href="./auth.css">
 </head>
 <body>
@@ -21,11 +22,12 @@
 <!-- ============ 頂列 ============ -->
 <header class="topbar">
   <div class="topbar-inner">
-    <a class="logo" href="../index.html" aria-label="回到 BAILAN 首頁">
-      <img class="logo-img" src="../assets/logo-wide.png" alt="Bailan 擺爛科技">
+    <a class="logo" href="../index.html" data-i18n-attr="aria-label:id.homeAria" aria-label="回到 BAILAN 首頁">
+      <span class="bl-logo"></span>
       <span class="logo-sub">ID</span>
     </a>
-    <span class="topbar-right" id="topRight">擺爛科技 · 統一會員</span>
+    <span class="topbar-right" id="topRight" data-i18n="id.brand">擺爛科技 · 統一會員</span>
+    <span data-lang-switch></span>
   </div>
 </header>
 
@@ -37,56 +39,56 @@
     <div id="guestView">
 
       <!-- 分頁 -->
-      <div class="tabs" role="tablist" aria-label="登入或註冊">
-        <button class="tab active" id="tabLogin" role="tab" aria-selected="true" aria-controls="loginPanel">登入</button>
-        <button class="tab" id="tabRegister" role="tab" aria-selected="false" aria-controls="registerPanel">註冊</button>
+      <div class="tabs" role="tablist" data-i18n-attr="aria-label:id.tabAria" aria-label="登入或註冊">
+        <button class="tab active" id="tabLogin" role="tab" aria-selected="true" aria-controls="loginPanel" data-i18n="id.tabLogin">登入</button>
+        <button class="tab" id="tabRegister" role="tab" aria-selected="false" aria-controls="registerPanel" data-i18n="id.tabRegister">註冊</button>
       </div>
 
       <!-- ---------- 登入 ---------- -->
       <section class="block" id="loginPanel" role="tabpanel" aria-labelledby="tabLogin">
-        <h2>登入 BAILAN ID</h2>
-        <p class="sub">一個帳號通行 CLOUD、KNOW、TOOLS、STORE、AI 全部服務。</p>
+        <h2 data-i18n="id.loginHead">登入 BAILAN ID</h2>
+        <p class="sub" data-i18n="id.subtitle">一個帳號通行 CLOUD、KNOW、TOOLS、STORE、AI 全部服務。</p>
 
         <div class="msg" id="loginMsg" role="status" aria-live="polite"></div>
 
         <!-- Passkey 登入（置頂，最快的路徑） -->
-        <div class="pk-badge" id="pkBadge" hidden>🔓 此瀏覽器支援 Passkey</div>
-        <button class="btn btn-passkey" id="btnPasskeyLogin" type="button">
-          <svg class="ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.8 12.2 20 3m0 0h-5m5 0v5"/></svg> 使用 Face ID / Passkey 登入
+        <div class="pk-badge" id="pkBadge" hidden data-i18n="id.pkSupported">🔓 此瀏覽器支援 Passkey</div>
+        <button class="btn btn-passkey" id="btnPasskeyLogin" type="button" data-i18n="id.passkeyBtn">
+          <svg class="ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.8 12.2 20 3m0 0h-5m5 0v5"/></svg> <span data-i18n="id.passkeyBtn">使用 Face ID / Passkey 登入</span>
         </button>
-        <div class="divider">或使用密碼</div>
+        <div class="divider" data-i18n="id.orUsePwd">或使用密碼</div>
 
         <form id="loginForm" novalidate>
           <div class="field">
-            <label for="loginEmail">電子郵件</label>
+            <label for="loginEmail" data-i18n="id.email">電子郵件</label>
             <input type="email" id="loginEmail" name="email" autocomplete="username"
                    inputmode="email" placeholder="you@example.com" required>
           </div>
           <div class="field">
-            <label for="loginPassword">密碼</label>
+            <label for="loginPassword" data-i18n="id.password">密碼</label>
             <div class="pw-wrap">
               <input type="password" id="loginPassword" name="password"
-                     autocomplete="current-password" placeholder="至少 8 個字元" required>
+                     autocomplete="current-password" data-i18n-attr="placeholder:id.pwPlaceholder" placeholder="至少 8 個字元" required>
               <button class="pw-toggle" type="button" data-target="loginPassword"
-                      aria-label="顯示或隱藏密碼">顯示</button>
+                      data-i18n="id.show" aria-label="顯示或隱藏密碼">顯示</button>
             </div>
           </div>
           <div class="row-between">
-            <label class="check"><input type="checkbox" id="rememberMe" checked> 記住這台裝置</label>
-            <a class="link" href="#forgot" id="linkForgot">忘記密碼？</a>
+            <label class="check"><input type="checkbox" id="rememberMe" checked> <span data-i18n="id.remember">記住這台裝置</span></label>
+            <a class="link" href="#forgot" id="linkForgot" data-i18n="id.forgot">忘記密碼？</a>
           </div>
 
           <!-- 機器人驗證（登入） -->
           <div class="captcha-box" id="captchaLogin">
             <div class="captcha-head">
               <span class="spin" aria-hidden="true"></span>
-              <span>機器人驗證</span>
+              <span data-i18n="id.captcha">機器人驗證</span>
             </div>
             <div class="captcha-body" id="captchaLoginBody"></div>
             <div class="captcha-status" id="captchaLoginStatus"></div>
           </div>
 
-          <button class="btn btn-primary" id="btnLogin" type="submit" disabled>
+          <button class="btn btn-primary" id="btnLogin" type="submit" disabled data-i18n="common.login">
             登入
           </button>
         </form>
@@ -94,29 +96,29 @@
 
       <!-- ---------- 註冊 ---------- -->
       <section class="block hidden" id="registerPanel" role="tabpanel" aria-labelledby="tabRegister">
-        <h2>建立 BAILAN ID</h2>
-        <p class="sub">註冊一次，通行整個 BAILAN 生態系。這是集團第一個核心產品。</p>
+        <h2 data-i18n="id.regHead">建立 BAILAN ID</h2>
+        <p class="sub" data-i18n="id.regSub">註冊一次，通行整個 BAILAN 生態系。這是集團第一個核心產品。</p>
 
         <div class="msg" id="registerMsg" role="status" aria-live="polite"></div>
 
         <form id="registerForm" novalidate>
           <div class="field">
-            <label for="regEmail">電子郵件</label>
+            <label for="regEmail" data-i18n="id.email">電子郵件</label>
             <input type="email" id="regEmail" name="email" autocomplete="username"
                    inputmode="email" placeholder="you@example.com" required>
           </div>
           <div class="field">
-            <label for="regName">暱稱</label>
+            <label for="regName" data-i18n="id.nickname">暱稱</label>
             <input type="text" id="regName" name="display_name" autocomplete="nickname"
-                   placeholder="想被怎麼叫？" maxlength="40">
+                   data-i18n-attr="placeholder:id.nicknamePh" placeholder="想被怎麼叫？" maxlength="40">
           </div>
           <div class="field">
-            <label for="regPassword">密碼</label>
+            <label for="regPassword" data-i18n="id.password">密碼</label>
             <div class="pw-wrap">
               <input type="password" id="regPassword" name="password"
-                     autocomplete="new-password" placeholder="至少 8 個字元" required>
+                     autocomplete="new-password" data-i18n-attr="placeholder:id.pwPlaceholder" placeholder="至少 8 個字元" required>
               <button class="pw-toggle" type="button" data-target="regPassword"
-                      aria-label="顯示或隱藏密碼">顯示</button>
+                      data-i18n="id.show" aria-label="顯示或隱藏密碼">顯示</button>
             </div>
           </div>
 
@@ -124,42 +126,41 @@
           <div class="captcha-box" id="captchaRegister">
             <div class="captcha-head">
               <span class="spin" aria-hidden="true"></span>
-              <span>機器人驗證</span>
+              <span data-i18n="id.captcha">機器人驗證</span>
             </div>
             <div class="captcha-body" id="captchaRegisterBody"></div>
             <div class="captcha-status" id="captchaRegisterStatus"></div>
           </div>
 
-          <button class="btn btn-primary" id="btnRegister" type="submit" disabled>
+          <button class="btn btn-primary" id="btnRegister" type="submit" disabled data-i18n="id.createBtn">
             建立帳號
           </button>
-          <p class="small" style="margin:12px 0 0;">
-            建立即表示同意 <a href="#terms">使用條款</a> 與 <a href="#privacy">隱私政策</a>。
-            密碼請妥善保管——我們不會向你索取密碼。
+          <p class="small" style="margin:12px 0 0;" data-i18n="id.terms">
+            建立即表示同意 使用條款 與 隱私政策。密碼請妥善保管——我們不會向你索取密碼。
           </p>
         </form>
       </section>
 
       <!-- ---------- 忘記密碼 ---------- -->
       <section class="block hidden" id="forgotPanel">
-        <h2>重設密碼</h2>
-        <p class="sub">輸入註冊時使用的電子郵件，我們會寄出重設連結。</p>
+        <h2 data-i18n="id.forgotHead">重設密碼</h2>
+        <p class="sub" data-i18n="id.forgotSub">輸入註冊時使用的電子郵件，我們會寄出重設連結。</p>
         <div class="msg" id="forgotMsg" role="status" aria-live="polite"></div>
         <form id="forgotForm" novalidate>
           <div class="field">
-            <label for="forgotEmail">電子郵件</label>
+            <label for="forgotEmail" data-i18n="id.email">電子郵件</label>
             <input type="email" id="forgotEmail" name="email" inputmode="email"
                    autocomplete="username" placeholder="you@example.com" required>
           </div>
           <div class="captcha-box" id="captchaForgot">
             <div class="captcha-head">
-              <span class="spin" aria-hidden="true"></span><span>機器人驗證</span>
+              <span class="spin" aria-hidden="true"></span><span data-i18n="id.captcha">機器人驗證</span>
             </div>
             <div class="captcha-body" id="captchaForgotBody"></div>
             <div class="captcha-status" id="captchaForgotStatus"></div>
           </div>
-          <button class="btn btn-primary" id="btnForgot" type="submit" disabled>寄出重設信</button>
-          <button class="btn btn-ghost" type="button" id="btnForgotBack" style="margin-top:10px;">
+          <button class="btn btn-primary" id="btnForgot" type="submit" disabled data-i18n="id.sendReset">寄出重設信</button>
+          <button class="btn btn-ghost" type="button" id="btnForgotBack" style="margin-top:10px;" data-i18n="id.backLogin">
             返回登入
           </button>
         </form>
@@ -173,7 +174,7 @@
         <div class="profile-head">
           <div class="avatar" id="pAvatar">B</div>
           <div style="min-width:0;">
-            <div class="p-name" id="pName">使用者</div>
+            <div class="p-name" id="pName" data-i18n="id.user">使用者</div>
             <div class="p-mail" id="pMail"></div>
             <div class="tier-row">
               <span class="tier free" id="pTier">FREE</span>
@@ -183,47 +184,47 @@
         </div>
         <div class="msg info show" style="margin-bottom:0;">
           <span aria-hidden="true">ℹ️</span>
-          <span>你的身份已同步到 BAILAN ID。各項服務的權限由各產品獨立控管。</span>
+          <span data-i18n="id.syncNote">你的身份已同步到 BAILAN ID。各項服務的權限由各產品獨立控管。</span>
         </div>
       </section>
 
       <section class="block">
-        <h2>已開通的服務</h2>
-        <p class="sub">「註冊一次，通行全系列服務」——目前已啟用的產品線。點擊卡片可直接前往該產品。</p>
+        <h2 data-i18n="id.services">已開通的服務</h2>
+        <p class="sub" data-i18n="id.servicesSub">「註冊一次，通行全系列服務」——目前已啟用的產品線。點擊卡片可直接前往該產品。</p>
         <div class="svc-grid" id="svcGrid"></div>
-        <div class="sync" id="syncBar"><span class="dot"></span><span id="syncText">本機快取</span></div>
-        <a class="svc-hub-link" href="../hub/">
+        <div class="sync" id="syncBar"><span class="dot"></span><span id="syncText" data-i18n="id.localCache">本機快取</span></div>
+        <a class="svc-hub-link" href="../app/">
           <span aria-hidden="true">🧭</span>
-          <span>開啟產品群入口 Hub →</span>
+          <span data-i18n="id.openHub">開啟產品群入口 Hub →</span>
         </a>
       </section>
 
       <section class="block">
-        <h2>通行方式（Passkey）</h2>
-        <p class="sub">
+        <h2 data-i18n="id.passkeyTitle">通行方式（Passkey）</h2>
+        <p class="sub" data-i18n="id.passkeyDesc">
           用 Face ID、Touch ID 或指紋登入，不必再記密碼。生物辨識由你的裝置在本機完成，
           驗證影像不會傳送到我們的伺服器。
         </p>
-        <div class="pk-badge none" id="pkStatusBadge">尚未註冊 Passkey</div>
+        <div class="pk-badge none" id="pkStatusBadge" data-i18n="id.noPasskeyReg">尚未註冊 Passkey</div>
         <ul class="pk-list" id="pkList"></ul>
         <button class="btn btn-passkey" id="btnAddPasskey" type="button" style="margin-top:14px;">
-          <span aria-hidden="true">＋</span> 註冊新的 Passkey
+          <span aria-hidden="true">＋</span> <span data-i18n="id.addPasskey">註冊新的 Passkey</span>
         </button>
       </section>
 
       <section class="block">
-        <h2>帳號安全</h2>
-        <p class="sub">更改顯示名稱與大頭貼。</p>
+        <h2 data-i18n="id.security">帳號安全</h2>
+        <p class="sub" data-i18n="id.securitySub">更改顯示名稱與大頭貼。</p>
         <form id="profileForm" novalidate>
           <div class="field">
-            <label for="pfName">暱稱</label>
-            <input type="text" id="pfName" maxlength="40" placeholder="你的暱稱">
+            <label for="pfName" data-i18n="id.nickname">暱稱</label>
+            <input type="text" id="pfName" maxlength="40" data-i18n-attr="placeholder:id.nicknamePh" placeholder="你的暱稱">
           </div>
           <div class="field">
-            <label for="pfAvatar">頭像圖片網址</label>
+            <label for="pfAvatar" data-i18n="id.avatarUrl">頭像圖片網址</label>
             <input type="text" id="pfAvatar" inputmode="url" placeholder="https://...">
           </div>
-          <button class="btn btn-primary" type="submit" id="btnSaveProfile">儲存變更</button>
+          <button class="btn btn-primary" type="submit" id="btnSaveProfile" data-i18n="id.saveChanges">儲存變更</button>
         </form>
       </section>
     </div>
@@ -233,15 +234,16 @@
 <!-- ============ 底部工具列 ============ -->
 <footer class="toolbar">
   <div class="toolbar-inner">
-    <button class="tool-btn" id="btnBackHome" type="button">← 回官網</button>
-    <button class="tool-btn hidden" id="btnLogout" type="button">登出</button>
-    <button class="tool-btn danger hidden" id="btnClearCache" type="button">清除本機資料</button>
-    <button class="tool-btn" id="btnRefresh" type="button">重新整理</button>
+    <button class="tool-btn" id="btnBackHome" type="button" data-i18n="id.backHome">← 回官網</button>
+    <button class="tool-btn hidden" id="btnLogout" type="button" data-i18n="id.logout">登出</button>
+    <button class="tool-btn danger hidden" id="btnClearCache" type="button" data-i18n="id.clearCache">清除本機資料</button>
+    <button class="tool-btn" id="btnRefresh" type="button" data-i18n="id.refresh">重新整理</button>
   </div>
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="../assets/i18n.js"></script>
 <script src="./config.js"></script>
 <script src="./auth.js"></script>
 </body>

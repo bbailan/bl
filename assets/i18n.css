@@ -1,0 +1,158 @@
+/* =========================================================
+   BAILAN · 共用多語系 / 語言切換樣式
+   ---------------------------------------------------------
+   由 assets/i18n.css 提供，所有站點共用。
+   ========================================================= */
+
+/* ---------- 語言切換器 ---------- */
+.lang-switch{
+  display:inline-flex;
+  align-items:center;
+  gap:2px;
+  padding:3px;
+  border-radius:999px;
+  background:rgba(255,255,255,.06);
+  border:1px solid var(--line,rgba(255,255,255,.1));
+  vertical-align:middle;
+}
+.lang-btn{
+  appearance:none;
+  border:0;
+  background:transparent;
+  color:var(--text-3,rgba(255,255,255,.6));
+  font-family:inherit;
+  font-size:11.5px;
+  font-weight:700;
+  letter-spacing:.02em;
+  padding:5px 11px;
+  border-radius:999px;
+  cursor:pointer;
+  transition:background .18s ease,color .18s ease;
+  line-height:1.2;
+  white-space:nowrap;
+}
+.lang-btn:hover{color:var(--text,#fff)}
+.lang-btn.active{
+  background:linear-gradient(135deg,var(--accent,#4c7dff),var(--brand-2,#8b5cf6));
+  color:#fff;
+  box-shadow:0 2px 8px rgba(0,0,0,.28);
+}
+.lang-btn:focus-visible{
+  outline:2px solid var(--accent,#4c7dff);
+  outline-offset:2px;
+}
+
+/* ---------- 頁首語言切換位置 ---------- */
+.app-bar-inner .lang-switch{margin-right:2px}
+.app-bar-inner{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.app-bar-cta{margin-left:auto}
+
+/* ---------- 語言切換時避免版面跳動 ---------- */
+html[lang="en"] .zh-only{display:none}
+html[lang="zh-Hant"] .en-only{display:none}
+
+/* ---------- 語言區塊（.lang-zh / .lang-en） ----------
+   長文件用整段包裹切換，切換零延遲、不重排。
+   顯示由 JS 寫入 data-lang-visible，避免 CSS/JS 打架。
+   注意：不能寫死 display:flex/grid，否則會蓋掉內層元素的佈局，
+   所以用 display:contents 讓 wrapper 對佈局透明。
+   例外：.bl-logo 本身是 inline-flex 元素，不能用 contents。 */
+.lang{display:contents}
+.lang[data-lang-visible="0"]{display:none !important}
+.bl-logo{display:inline-flex !important}
+
+/* ---------- 官網／藍圖 專用 ---------- */
+.nav-lang{
+  margin-left:10px;
+  flex-shrink:0;
+}
+.nav-cta .lang{
+  display:inline;
+}
+@media(max-width:819px){
+  .nav-lang{
+    margin-left:8px;
+  }
+}
+
+/* ---------- 英文排版微調 ---------- */
+html[lang="en"] body{
+  letter-spacing:-.005em;
+}
+html[lang="en"] .app-desc,
+html[lang="en"] .app-tag{
+  line-height:1.6;
+}
+/* =========================================================
+   BAILAN · 共用文字 Logo
+   ---------------------------------------------------------
+   用法：<span class="bl-logo"></span>
+   純 CSS 排版，比圖片更清晰、更輕量、在任何解析度下都不糊。
+   ========================================================= */
+
+.bl-logo{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  user-select:none;
+  text-decoration:none;
+  color:inherit;
+  white-space:nowrap;
+}
+
+/* 圖標：品牌藍漸層的 M 形（與 hub 的 SVG 呼應） */
+.bl-logo-mark{
+  display:grid;
+  place-items:center;
+  width:32px;height:32px;
+  flex:0 0 auto;
+  border-radius:10px;
+  background:linear-gradient(140deg,#4c7dff,#8b5cf6);
+  color:#fff;
+  box-shadow:0 4px 14px rgba(76,125,255,.34);
+  font-weight:900;
+  font-size:15px;
+  letter-spacing:.04em;
+  line-height:1;
+}
+
+.bl-logo-text{
+  display:flex;
+  align-items:baseline;
+  gap:6px;
+  line-height:1;
+}
+
+.bl-logo-name{
+  font-size:15px;
+  font-weight:800;
+  letter-spacing:.09em;
+  color:var(--text,#eef2f8);
+}
+
+.bl-logo-sub{
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.13em;
+  color:var(--text-3,#63708a);
+  text-transform:uppercase;
+}
+
+/* 小尺寸變體（頁尾用） */
+.bl-logo.sm .bl-logo-mark{width:28px;height:28px;border-radius:9px;font-size:13px}
+.bl-logo.sm .bl-logo-name{font-size:13.5px}
+.bl-logo.sm .bl-logo-sub{font-size:10px}
+
+/* 空間不足時只留主名稱 */
+@media(max-width:430px){
+  .bl-logo:not(.keep-sub) .bl-logo-sub{display:none}
+  .bl-logo:not(.keep-sub) .bl-logo-mark{width:30px;height:30px;border-radius:9px;font-size:14px}
+}
+
+/* 深色底上需要提亮 */
+.bl-logo.on-dark .bl-logo-name{color:#fff}
+.bl-logo.on-dark .bl-logo-sub{color:rgba(255,255,255,.55)}

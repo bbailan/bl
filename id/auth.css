@@ -98,7 +98,17 @@ button{font-family:inherit;}
   box-shadow:0 5px 16px rgba(76,125,255,.4);
 }
 .logo-sub{font-size:10px;color:var(--text-3);letter-spacing:.1em;font-weight:800;}
-.topbar-right{margin-left:auto;font-size:12px;color:var(--text-3);}
+/* 品牌字串在窄螢幕會擠壓語言切換，縮小並允許省略 */
+.topbar-right{
+  margin-left:auto;font-size:12px;color:var(--text-3);
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  max-width:38vw;
+}
+.topbar-inner [data-lang-switch]{flex:0 0 auto;margin-left:0}
+@media (max-width:420px){
+  .topbar-right{display:none}
+  .topbar-inner{gap:8px}
+}
 
 /* ---------- 捲動主區 ---------- */
 .scroll{

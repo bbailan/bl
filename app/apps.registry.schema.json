@@ -31,7 +31,7 @@
           "icon": { "type": "string", "description": "emoji 圖示" },
           "url": {
             "type": "string",
-            "description": "相對於 hub/ 的路徑，例如 ../apps/cloud/",
+            "description": "相對於 app/ 的路徑，例如 ../apps/cloud/",
             "pattern": "^\\.\\./"
           },
           "tagline": { "type": "string", "description": "一句話定位" },
@@ -60,6 +60,15 @@
             "type": "string",
             "pattern": "^#[0-9a-fA-F]{6}$",
             "description": "品牌色，用於卡片光暈與標籤"
+          },
+          "implementation": {
+            "type": "string",
+            "enum": ["full", "partial", "landing"],
+            "description": "full = 完整功能頁；landing = 僅行銷頁；partial = 部分功能"
+          },
+          "note": {
+            "type": ["string", "object"],
+            "description": "補充說明，顯示於卡片或子站"
           }
         }
       }

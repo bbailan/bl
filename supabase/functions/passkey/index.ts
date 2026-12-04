@@ -296,6 +296,9 @@ Deno.serve(async (req: Request) => {
     }
 
     const credentialIdB64u = bytesToB64u(credIdBytes);
+    const transports: string[] = Array.isArray(b.transports)
+      ? b.transports.filter((t: any) => typeof t === "string")
+      : [];
     const { error: insErr } = await db.from("passkeys").upsert(
       {
         user_id: userId,
@@ -304,6 +307,8 @@ Deno.serve(async (req: Request) => {
         counter,
         device_name: (name || "Passkey").slice(0, 60),
         alg,
+        // transports 補上（原本沒存，導致部分裝置無法自動帶出憑證）
+        transports,
       },
       { onConflict: "credential_id" },
     );
@@ -324,18 +329,46 @@ Deno.serve(async (req: Request) => {
   /* ================= 登入：challenge ================= */
   if (route === "login/challenge") {
     const challenge = bytesToB64u(crypto.getRandomValues(new Uint8Array(32)));
-    const email = body?.email || null;
+    const email = body?.email ? String(body.email).trim().toLowerCase() : null;
     let allowCredentials: { id: string; type: string; transports?: string[] }[] = [];
+    let resolvedUserId: string | null = null;
+    let lookupError: string | null = null;
 
     if (email) {
-      const { data: prof } = await db.from("profiles").select("id").eq("email", email).maybeSingle();
+      // 1) 先查 profiles（RLS 由 service_role 繞過）
+      const { data: prof, error: profErr } = await db
+        .from("profiles").select("id").eq("email", email).maybeSingle();
+      if (profErr) lookupError = "profiles_lookup_failed:" + profErr.message;
       if (prof?.id) {
-        const { data: keys } = await db
-          .from("passkeys").select("credential_id, transports").eq("user_id", prof.id);
+        resolvedUserId = prof.id;
+      } else {
+        // 2) profiles 沒有 → 回退到 auth.users（trigger 尚未建立 profile 的情況）
+        try {
+          const { data: list, error: authErr } = await db.auth.admin.listUsers({
+            page: 1,
+            perPage: 200,
+          });
+          if (authErr) {
+            lookupError = "auth_list_failed:" + authErr.message;
+          } else {
+            const hit = (list?.users || []).find(
+              (u: any) => String(u.email || "").toLowerCase() === email,
+            );
+            if (hit?.id) resolvedUserId = hit.id;
+          }
+        } catch (e) {
+          lookupError = "auth_list_exception:" + String((e as Error).message || e);
+        }
+      }
+
+      if (resolvedUserId) {
+        const { data: keys, error: keyErr } = await db
+          .from("passkeys").select("credential_id, transports").eq("user_id", resolvedUserId);
+        if (keyErr) lookupError = "passkeys_lookup_failed:" + keyErr.message;
         allowCredentials = (keys || []).map((k: any) => ({
           id: k.credential_id,
           type: "public-key",
-          transports: k.transports || undefined,
+          transports: (k.transports && k.transports.length) ? k.transports : undefined,
         }));
       }
     }
@@ -345,9 +378,18 @@ Deno.serve(async (req: Request) => {
       email,
       expires_at: new Date(Date.now() + 120_000).toISOString(),
     });
-    if (error) return json(500, { error: "challenge_store_failed" });
+    if (error) return json(500, { error: "challenge_store_failed", detail: error.message });
 
-    return json(200, { challenge, rpId, allowCredentials, timeout: 60_000 });
+    return json(200, {
+      challenge,
+      rpId,
+      allowCredentials,
+      timeout: 60_000,
+      // 前端用這兩個欄位判斷要顯示「尚未註冊 Passkey」還是「憑證不屬於此帳號」
+      hasPasskey: allowCredentials.length > 0,
+      userFound: !!resolvedUserId,
+      ...(lookupError ? { lookupError } : {}),
+    });
   }
 
   /* ================= 登入：verify ================= */
@@ -466,9 +508,30 @@ Deno.serve(async (req: Request) => {
     const { data: userData } = await db.auth.admin.getUserById(cred.user_id);
     const email = userData?.user?.email || null;
     let tokenHash: string | null = null;
+    let linkError: string | null = null;
     if (email) {
-      const { data: link } = await db.auth.admin.generateLink({ type: "magiclink", email });
-      tokenHash = link?.properties?.hashed_token ?? null;
+      const { data: link, error: linkErr } = await db.auth.admin.generateLink({
+        type: "magiclink",
+        email,
+      });
+      if (linkErr) {
+        linkError = linkErr.message;
+      } else {
+        tokenHash = link?.properties?.hashed_token ?? null;
+      }
+    }
+
+    // ⚠️ 沒拿到 token_hash 就不能宣稱登入成功。
+    //    寧可回傳明確錯誤讓前端改用密碼登入，也不要讓前端卡在「已驗證但沒登入」。
+    if (!tokenHash) {
+      await db.from("login_events").insert({
+        user_id: cred.user_id, method: "passkey", success: false,
+        user_agent: req.headers.get("user-agent") || null,
+      });
+      return json(500, {
+        error: "session_issue_failed",
+        detail: linkError || "generateLink 未回傳 hashed_token",
+      });
     }
 
     return json(200, {
@@ -476,8 +539,31 @@ Deno.serve(async (req: Request) => {
       user_id: cred.user_id,
       email,
       token_hash: tokenHash,
-      note: "前端請用 supabase.auth.verifyOtp({ token_hash, type: 'magiclink' }) 完成登入",
+      // 前端請用 supabase.auth.verifyOtp({ token_hash, type: 'magiclink' }) 完成登入
+      verify_type: "magiclink",
     });
+  }
+
+  /* ================= 診斷：回報環境與資料狀態（不洩漏敏感資訊） ================= */
+  if (route === "diagnose") {
+    const envReport: Record<string, unknown> = {
+      hasSupabaseUrl: !!Deno.env.get("SUPABASE_URL"),
+      hasServiceRole: !!Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),
+      hasAnonKey: !!Deno.env.get("SUPABASE_ANON_KEY"),
+      rpId,
+      rpName,
+      allowedOrigins: (Deno.env.get("WEBAUTHN_ORIGINS") || "").split(",").map((s: string) => s.trim()).filter(Boolean),
+    };
+    const tables: Record<string, unknown> = {};
+    for (const t of ["profiles", "passkeys", "passkey_challenges", "login_events"]) {
+      try {
+        const { count, error } = await db.from(t).select("*", { count: "exact", head: true });
+        tables[t] = error ? "error: " + error.message : count;
+      } catch (e) {
+        tables[t] = "exception: " + String((e as Error).message || e);
+      }
+    }
+    return json(200, { ok: true, env: envReport, tableCounts: tables });
   }
 
   return json(404, { error: "unknown_route", route });

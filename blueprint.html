@@ -9,9 +9,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="BAILAN 藍圖">
 <meta name="description" content="BAILAN 品牌與技術發展藍圖：品牌定位、BAILAN ID SSO 技術架構、三階段落地規劃、產品矩陣、使用條款草案。">
-<title>BAILAN 品牌與技術發展藍圖 · v1.0</title>
+<title data-i18n="bp.docTitle">BAILAN 品牌與技術發展藍圖 · v1.0</title>
+<link rel="icon" href="./assets/icon-192.png" sizes="192x192" type="image/png">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="stylesheet" href="./assets/style.css">
+<link rel="stylesheet" href="./assets/i18n.css">
+<script src="./assets/i18n.js"></script>
 </head>
 <body>
 <div class="aurora" aria-hidden="true"></div>
@@ -19,8 +22,9 @@
 <header class="nav">
   <div class="nav-inner">
     <a class="logo" href="./index.html" aria-label="BAILAN 擺爛科技 首頁">
-      <img class="logo-img" src="./assets/logo-wide.png" alt="Bailan 擺爛科技">
+      <span class="bl-logo"></span>
     </a>
+<div class="lang lang-zh">
     <nav class="nav-links" aria-label="主選單">
       <a href="./index.html">首頁</a>
       <a href="#position">品牌定位</a>
@@ -28,7 +32,18 @@
       <a href="#plan">落地規劃</a>
       <a href="#terms">使用條款</a>
     </nav>
-    <a class="nav-cta" href="./id/">登入</a>
+</div>
+<div class="lang lang-en">
+    <nav class="nav-links" aria-label="Main menu">
+      <a href="./index.html">Home</a>
+      <a href="#position">Positioning</a>
+      <a href="#sso">SSO Architecture</a>
+      <a href="#plan">Roadmap</a>
+      <a href="#terms">Terms</a>
+    </nav>
+</div>
+    <a class="nav-cta" href="./id/"><span class="lang lang-zh">登入</span><span class="lang lang-en">Sign in</span></a>
+    <div class="nav-lang" data-lang-switch></div>
     <button class="burger" id="burger" aria-label="開啟選單" aria-expanded="false" aria-controls="drawer">
       <span></span>
     </button>
@@ -37,6 +52,7 @@
 
 <div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="選單">
   <button class="drawer-close" id="drawerClose" aria-label="關閉選單">✕</button>
+<div class="lang lang-zh">
   <a href="./index.html">首頁</a>
   <a href="#position">一、品牌定位</a>
   <a href="#sso">二、SSO 架構</a>
@@ -45,10 +61,21 @@
   <a href="#terms">五、使用條款</a>
   <a href="./id/" style="color:#a9c0ff;font-weight:800;">→ 登入 BAILAN ID</a>
 </div>
+<div class="lang lang-en">
+  <a href="./index.html">Home</a>
+  <a href="#position">1. Positioning</a>
+  <a href="#sso">2. SSO Architecture</a>
+  <a href="#plan">3. Roadmap</a>
+  <a href="#matrix">4. Product Matrix</a>
+  <a href="#terms">5. Terms</a>
+  <a href="./id/" style="color:#a9c0ff;font-weight:800;">→ Sign in to BAILAN ID</a>
+</div>
+</div>
 
 <main>
   <section class="hero" style="padding-bottom:20px;">
     <div class="wrap">
+<div class="lang lang-zh">
       <span class="badge"><span class="dot"></span>CONFIDENTIAL · 內部策略文件 v1.0</span>
       <h1>BAILAN 品牌與<br><span class="grad">技術發展藍圖</span></h1>
       <p class="lede">
@@ -62,6 +89,24 @@
         <span class="pill">三階段路線</span>
         <span class="pill">條款草案</span>
       </div>
+</div>
+<div class="lang lang-en">
+      <span class="badge"><span class="dot"></span>CONFIDENTIAL · Internal Strategy Doc v1.0</span>
+      <h1>BAILAN Brand &amp;<br><span class="grad">Technology Blueprint</span></h1>
+      <p class="lede">
+        This document defines the group brand architecture of Bailan Technology, the technical
+        blueprint of the central account system (BAILAN ID), and the three-phase roadmap from a
+        single website to group-scale operations. It serves as shared language for both external
+        partners and internal execution.
+      </p>
+      <div class="pill-row">
+        <span class="pill">Brand Strategy</span>
+        <span class="pill">SSO / OIDC</span>
+        <span class="pill">Product Matrix</span>
+        <span class="pill">3-Phase Roadmap</span>
+        <span class="pill">Terms Draft</span>
+      </div>
+</div>
     </div>
   </section>
 
@@ -69,24 +114,45 @@
   <section id="position">
     <div class="wrap">
       <div class="sec-head">
+<div class="lang lang-zh">
         <div class="sec-eyebrow">01 · Positioning</div>
         <h2>品牌定位與生態系概述</h2>
         <p class="sec-desc">
           BAILAN 是一個科技集團品牌，而非單一網路商店。它的價值不在「賣了什麼」，
           而在「使用者願不願意把數位生活的一部分交給它」。
         </p>
+</div>
+<div class="lang lang-en">
+        <div class="sec-eyebrow">01 · Positioning</div>
+        <h2>Brand Positioning &amp; Ecosystem Overview</h2>
+        <p class="sec-desc">
+          BAILAN is a technology group brand, not a single online store. Its value lies not in
+          "what it sells," but in "whether users are willing to entrust a part of their digital life to it."
+        </p>
+</div>
       </div>
 
       <div class="grid grid-2">
         <div class="card">
+<div class="lang lang-zh">
           <h3>一句話定位</h3>
           <p>
             <strong style="color:#cfe0ff">「一個品牌，旗下多種數位產品，一個帳號通行所有服務。」</strong><br><br>
             對外，我們是「讓人可以理直氣壯擺爛的科技品牌」；
             對內，我們是一個以身份系統為核心的產品孵化平台。
           </p>
+</div>
+<div class="lang lang-en">
+          <h3>One-line Positioning</h3>
+          <p>
+            <strong style="color:#cfe0ff">"One brand, many digital products, one account that gets you into every service."</strong><br><br>
+            Externally, we are "a technology brand that lets people slack off with a clear conscience."
+            Internally, we are a product incubation platform built around an identity system.
+          </p>
+</div>
         </div>
         <div class="card">
+<div class="lang lang-zh">
           <h3>四個層級不要混用</h3>
           <p>
             <strong>公司</strong>＝法律主體，負責合約、收款、僱傭。<br>
@@ -95,11 +161,23 @@
             <strong>帳號系統</strong>＝讓所有產品共用會員身份的管線。<br><br>
             這四層的邊界一旦模糊，對外溝通與對內治理都會失控。
           </p>
+</div>
+<div class="lang lang-en">
+          <h3>Four Layers That Must Not Blur</h3>
+          <p>
+            <strong>Company</strong> = the legal entity, responsible for contracts, payments and employment.<br>
+            <strong>Group</strong> = manages multiple business units or subsidiaries.<br>
+            <strong>Brand</strong> = the face consumers recognize.<br>
+            <strong>Account system</strong> = the pipeline that lets all products share one membership identity.<br><br>
+            Once the boundaries between these four blur, both external communication and internal governance lose control.
+          </p>
+</div>
         </div>
       </div>
 
       <div class="table-wrap" style="margin-top:16px;">
         <table>
+<div class="lang lang-zh">
           <thead><tr><th>層級</th><th>名稱</th><th>職責</th><th>對外可見性</th></tr></thead>
           <tbody>
             <tr><td><strong>集團</strong></td><td>BAILAN TECHNOLOGY GROUP</td><td>資源配置、品牌治理、跨事業協同</td><td>中（企業合作、投資人）</td></tr>
@@ -107,16 +185,37 @@
             <tr><td><strong>品牌</strong></td><td>BAILAN 擺爛</td><td>消費者認知、行銷溝通</td><td>高</td></tr>
             <tr><td><strong>身份</strong></td><td>BAILAN ID</td><td>註冊、登入、權限、資料歸屬</td><td>高（所有產品入口）</td></tr>
           </tbody>
+</div>
+<div class="lang lang-en">
+          <thead><tr><th>Layer</th><th>Name</th><th>Responsibility</th><th>External Visibility</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Group</strong></td><td>BAILAN TECHNOLOGY GROUP</td><td>Resource allocation, brand governance, cross-business synergy</td><td>Medium (enterprise partners, investors)</td></tr>
+            <tr><td><strong>Company</strong></td><td>(established per region)</td><td>Legal liability, tax, employment, payments</td><td>Low (contracts, invoices)</td></tr>
+            <tr><td><strong>Brand</strong></td><td>BAILAN 擺爛</td><td>Consumer perception, marketing communication</td><td>High</td></tr>
+            <tr><td><strong>Identity</strong></td><td>BAILAN ID</td><td>Registration, sign-in, permissions, data ownership</td><td>High (entrance to every product)</td></tr>
+          </tbody>
+</div>
         </table>
       </div>
 
       <div class="card" style="margin-top:16px;">
+<div class="lang lang-zh">
         <h3>品牌承諾（對使用者的三句話）</h3>
         <p>
           1. <strong>註冊一次就夠。</strong>不需要為每個服務再填一次資料。<br>
           2. <strong>你的資料是你的。</strong>可隨時匯出、可隨時刪除，不留暗門。<br>
           3. <strong>登入不該是懲罰。</strong>能用 Face ID 就不打密碼，能自動填就不手動填。
         </p>
+</div>
+<div class="lang lang-en">
+        <h3>Brand Promises (three things we tell users)</h3>
+        <p>
+          1. <strong>Register once.</strong> No need to fill in your details again for every service.<br>
+          2. <strong>Your data is yours.</strong> Export it anytime, delete it anytime, no hidden back doors.<br>
+          3. <strong>Signing in should never be a punishment.</strong> If Face ID works, don't type a password.
+             If it can autofill, don't fill it manually.
+        </p>
+</div>
       </div>
     </div>
   </section>
@@ -125,14 +224,22 @@
   <section id="sso">
     <div class="wrap">
       <div class="sec-head">
+<div class="lang lang-zh">
         <div class="sec-eyebrow">02 · Architecture</div>
         <h2>BAILAN ID（SSO）技術架構</h2>
         <p class="sec-desc">同一件事，用兩種語言說：給決策者的白話版，給工程師的專業版。</p>
+</div>
+<div class="lang lang-en">
+        <div class="sec-eyebrow">02 · Architecture</div>
+        <h2>BAILAN ID (SSO) Technical Architecture</h2>
+        <p class="sec-desc">The same thing said two ways: a plain-language version for decision-makers, a professional version for engineers.</p>
+</div>
       </div>
 
       <div class="grid grid-2">
         <div class="card">
           <div class="card-icon">🗣️</div>
+<div class="lang lang-zh">
           <h3>白話版：像一棟大樓的門禁卡</h3>
           <p>
             BAILAN ID 就是這棟大樓的門禁卡。你在一樓櫃檯辦一次卡（註冊），
@@ -141,9 +248,21 @@
             每層樓的門禁規則可以不同（有些樓層要付費會員才能進），
             但「你是誰」這件事，永遠只有櫃檯那一份名單說了算。
           </p>
+</div>
+<div class="lang lang-en">
+          <h3>Plain version: like a building access card</h3>
+          <p>
+            BAILAN ID is the access card to this building. You register once at the front desk, and
+            then you swipe in at the 5th floor (cloud), the 8th floor (knowledge base), the 12th floor
+            (store) — without re-typing your name and phone number on every floor.<br><br>
+            Each floor can have its own access rules (some floors require a paid membership), but
+            "who you are" is always decided by that one list at the front desk.
+          </p>
+</div>
         </div>
         <div class="card">
           <div class="card-icon">⚙️</div>
+<div class="lang lang-zh">
           <h3>專業版：三層架構</h3>
           <p>
             <strong>Identity Provider（IdP）</strong>：BAILAN ID 本身，負責認證與核發 token。<br>
@@ -152,9 +271,21 @@
             授權碼流程（Authorization Code + PKCE），ID Token 用 JWT（RS256），
             Access Token 短效（1 小時），Refresh Token 旋轉發放。
           </p>
+</div>
+<div class="lang lang-en">
+          <h3>Professional version: three-layer architecture</h3>
+          <p>
+            <strong>Identity Provider (IdP)</strong>: BAILAN ID itself, responsible for authentication and issuing tokens.<br>
+            <strong>Relying Party (RP)</strong>: each sub-product, trusting the IdP's tokens.<br>
+            <strong>Protocol</strong>: OAuth 2.0 authorization + OpenID Connect identity layer.<br><br>
+            Authorization Code flow with PKCE, ID Token signed with JWT (RS256), short-lived
+            Access Token (1 hour), rotating Refresh Tokens.
+          </p>
+</div>
         </div>
       </div>
 
+<div class="lang lang-zh">
       <div class="tree" style="margin-top:16px;">
 <span class="dim">使用者瀏覽器</span>
       │
@@ -177,10 +308,41 @@
                ├── passkeys（公鑰）
                └── sessions（裝置）
       </div>
+</div>
+<div class="lang lang-en">
+      <div class="tree" style="margin-top:16px;">
+<span class="dim">User Browser</span>
+      │
+      ├── ① Access <b>BAILAN CLOUD</b> (RP)
+      │        │ no session → redirect to BAILAN ID
+      │        ▼
+      ├── ② <b>BAILAN ID</b> (IdP)  <span class="dim">/authorize?client_id=cloud&scope=openid profile email</span>
+      │        ├── Bot verification (Turnstile)
+      │        ├── Authentication (password / Passkey / third-party OIDC)
+      │        └── issue <span class="dim">code</span> (single-use, 60 seconds)
+      │        ▼
+      ├── ③ RP backend  <span class="dim">POST /token  code + code_verifier</span>
+      │        └── receive <span class="dim">id_token (JWT) + access_token + refresh_token</span>
+      │        ▼
+      ├── ④ RP verifies signature / iss / aud / exp / nonce
+      │        └── establish local session (HttpOnly Cookie)
+      │        ▼
+      └── ⑤ <b>BAILAN ID</b> central member database  <span class="dim">PostgreSQL + RLS</span>
+               ├── profiles (identity)
+               ├── passkeys (public keys)
+               └── sessions (devices)
+      </div>
+</div>
 
+<div class="lang lang-zh">
       <h3 style="margin:26px 0 12px;font-size:17px;">資料表設計（第一階段最小集）</h3>
+</div>
+<div class="lang lang-en">
+      <h3 style="margin:26px 0 12px;font-size:17px;">Database Design (minimal set for phase one)</h3>
+</div>
       <div class="table-wrap">
         <table>
+<div class="lang lang-zh">
           <thead><tr><th>資料表</th><th>用途</th><th>關鍵欄位</th><th>權限策略</th></tr></thead>
           <tbody>
             <tr>
@@ -203,25 +365,70 @@
               <td>RLS：僅本人可讀</td>
             </tr>
           </tbody>
+</div>
+<div class="lang lang-en">
+          <thead><tr><th>Table</th><th>Purpose</th><th>Key Columns</th><th>Access Policy</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>auth.users</strong></td><td>Authentication core (hosted by the Auth service)</td>
+              <td>id, email, encrypted_password</td><td>Not exposed publicly</td>
+            </tr>
+            <tr>
+              <td><strong>profiles</strong></td><td>Public member profile</td>
+              <td>id(=auth.uid), display_name, avatar_url, member_no, tier, services(jsonb)</td>
+              <td>RLS: only the owner can read/write</td>
+            </tr>
+            <tr>
+              <td><strong>passkeys</strong></td><td>WebAuthn credentials (if self-hosted)</td>
+              <td>id, user_id, credential_id, public_key, sign_count, transports</td>
+              <td>RLS: owner read-only; writes only from the backend</td>
+            </tr>
+            <tr>
+              <td><strong>login_events</strong></td><td>Sign-in log (security audit)</td>
+              <td>id, user_id, method, ip_hash, ua, created_at</td><td>RLS: only the owner can read</td>
+            </tr>
+          </tbody>
+</div>
         </table>
       </div>
 
       <div class="grid grid-2" style="margin-top:16px;">
         <div class="card">
+<div class="lang lang-zh">
           <h3>為什麼不自己寫登入系統</h3>
           <p>
             密碼雜湊、Session 管理、Token 旋轉、Rate Limit、防暴力破解、WebAuthn 簽章驗證——
             這些都是「做對了沒人感謝，做錯了上新聞」的工作。
             使用成熟 Auth 服務（Supabase Auth / Auth0 / Clerk）可以把時間留給產品本身。
           </p>
+</div>
+<div class="lang lang-en">
+          <h3>Why Not Build Our Own Sign-in System</h3>
+          <p>
+            Password hashing, session management, token rotation, rate limiting, brute-force
+            protection, WebAuthn signature verification — these are the jobs that get no thanks
+            when done right and make the news when done wrong. Using a mature auth service
+            (Supabase Auth / Auth0 / Clerk) frees up time for the product itself.
+          </p>
+</div>
         </div>
         <div class="card">
+<div class="lang lang-zh">
           <h3>三個不可妥協的安全基線</h3>
           <p>
             <strong>① 每張表都開 RLS。</strong>沒開 RLS 的表等於公開資料表。<br>
             <strong>② 前端只放 publishable key。</strong>service_role key 永不進瀏覽器。<br>
             <strong>③ 機器人驗證必須後端驗證。</strong>前端 token 只是門票，不是通行證。
           </p>
+</div>
+<div class="lang lang-en">
+          <h3>Three Non-Negotiable Security Baselines</h3>
+          <p>
+            <strong>① RLS on every table.</strong> A table without RLS is a public table.<br>
+            <strong>② Only publishable keys in the frontend.</strong> The service_role key never reaches the browser.<br>
+            <strong>③ Bot verification must happen on the backend.</strong> A frontend token is a ticket, not a pass.
+          </p>
+</div>
         </div>
       </div>
     </div>
@@ -231,13 +438,21 @@
   <section id="plan">
     <div class="wrap">
       <div class="sec-head">
+<div class="lang lang-zh">
         <div class="sec-eyebrow">03 · Execution</div>
         <h2>三階段落地執行規劃</h2>
         <p class="sec-desc">每個階段都要有「可驗收的產出」，不是「有在進行」。</p>
+</div>
+<div class="lang lang-en">
+        <div class="sec-eyebrow">03 · Execution</div>
+        <h2>Three-Phase Execution Roadmap</h2>
+        <p class="sec-desc">Every phase needs a verifiable deliverable, not just "work in progress."</p>
+</div>
       </div>
 
       <div class="timeline">
         <div class="tl-item done">
+<div class="lang lang-zh">
           <div class="tl-phase">PHASE 1 · 0–6 個月 · 現在</div>
           <h4>建立 BAILAN 品牌、官網、會員系統</h4>
           <p>核心命題：證明「一個帳號真的能登入」。</p>
@@ -249,8 +464,23 @@
             <li><strong>法務</strong>：使用條款、隱私政策、Cookie 說明</li>
             <li><strong>驗收</strong>：手機直式／橫式滿版、加入主畫面 standalone、離線可讀快取</li>
           </ul>
+</div>
+<div class="lang lang-en">
+          <div class="tl-phase">PHASE 1 · 0–6 months · Now</div>
+          <h4>Establish the BAILAN brand, official site, and membership system</h4>
+          <p>Core proposition: prove that "one account really can sign in."</p>
+          <ul class="tl-list">
+            <li><strong>Brand</strong>: name, identity, tone of voice, official site live</li>
+            <li><strong>BAILAN ID</strong>: registration, email verification, sign-in, sign-out, password reset</li>
+            <li><strong>Security</strong>: Turnstile bot verification, Passkey registration and sign-in, RLS</li>
+            <li><strong>Member center</strong>: personal profile, avatar, member number, activation status across all six product lines</li>
+            <li><strong>Legal</strong>: terms of service, privacy policy, cookie notice</li>
+            <li><strong>Acceptance</strong>: full-bleed mobile portrait/landscape, standalone when added to home screen, offline-readable cache</li>
+          </ul>
+</div>
         </div>
         <div class="tl-item">
+<div class="lang lang-zh">
           <div class="tl-phase">PHASE 2 · 6–18 個月</div>
           <h4>推出 3–5 個獨立服務</h4>
           <p>核心命題：證明「新服務接上 BAILAN ID 就能開門營業」。</p>
@@ -261,8 +491,22 @@
             <li><strong>會員中心</strong>：一頁式 dashboard，看到所有已開通服務與額度</li>
             <li><strong>驗收</strong>：任一新服務從「申請接入」到「上線」≤ 2 週</li>
           </ul>
+</div>
+<div class="lang lang-en">
+          <div class="tl-phase">PHASE 2 · 6–18 months</div>
+          <h4>Launch 3–5 independent services</h4>
+          <p>Core proposition: prove that "a new service can open for business just by connecting to BAILAN ID."</p>
+          <ul class="tl-list">
+            <li><strong>Topic order</strong>: TOOLS (low barrier, traffic) → CLOUD (high retention) → KNOW (content accumulation) → STORE (monetization)</li>
+            <li><strong>Protocol</strong>: adopt OIDC; sub-services obtain identity in a standard way without sharing passwords</li>
+            <li><strong>Permissions</strong>: establish free / pro / team tiers, granted per product independently</li>
+            <li><strong>Member center</strong>: one-page dashboard showing every activated service and its quota</li>
+            <li><strong>Acceptance</strong>: any new service goes from "apply to integrate" to "live" in ≤ 2 weeks</li>
+          </ul>
+</div>
         </div>
         <div class="tl-item">
+<div class="lang lang-zh">
           <div class="tl-phase">PHASE 3 · 18 個月以後</div>
           <h4>成立正式公司、拓展產品線、集團化</h4>
           <p>核心命題：證明「多個事業體可以共用一套身份與品牌」。 </p>
@@ -273,17 +517,40 @@
             <li><strong>企業版</strong>：SAML / SCIM、組織管理、審計日誌</li>
             <li><strong>驗收</strong>：使用者可在一個帳號下管理多個事業體的訂閱</li>
           </ul>
+</div>
+<div class="lang lang-en">
+          <div class="tl-phase">PHASE 3 · 18 months and beyond</div>
+          <h4>Incorporate the company, expand product lines, become a group</h4>
+          <p>Core proposition: prove that "multiple business entities can share one identity and one brand." </p>
+          <ul class="tl-list">
+            <li><strong>Incorporation</strong>: company registration, tax, payments, employment contracts</li>
+            <li><strong>BAILAN AI</strong>: launch and wire up billing (per token or subscription)</li>
+            <li><strong>Subsidiaries</strong>: separate accounting, separate brands, but sharing the BAILAN ID identity</li>
+            <li><strong>Enterprise edition</strong>: SAML / SCIM, organization management, audit logs</li>
+            <li><strong>Acceptance</strong>: a single account can manage subscriptions across multiple business entities</li>
+          </ul>
+</div>
         </div>
       </div>
 
       <div class="table-wrap" style="margin-top:16px;">
         <table>
+<div class="lang lang-zh">
           <thead><tr><th>階段</th><th>關鍵指標（KPI）</th><th>技術里程碑</th><th>風險</th></tr></thead>
           <tbody>
             <tr><td><strong>Phase 1</strong></td><td>註冊轉換率 &gt; 40%、Passkey 採用率 &gt; 15%</td><td>BAILAN ID 上線、RLS 全表啟用</td><td>法務條款不完整、帳號無法復原</td></tr>
             <tr><td><strong>Phase 2</strong></td><td>跨產品使用率 &gt; 30%、月留存 &gt; 25%</td><td>OIDC 接入、權限矩陣</td><td>各服務體驗不一致、資料模型反覆改</td></tr>
             <tr><td><strong>Phase 3</strong></td><td>付費轉換率 &gt; 3%、企業客 &gt; 10 家</td><td>多租戶、審計、SAML</td><td>組織複雜度失控、成本結構失衡</td></tr>
           </tbody>
+</div>
+<div class="lang lang-en">
+          <thead><tr><th>Phase</th><th>Key Metrics (KPI)</th><th>Technical Milestones</th><th>Risks</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Phase 1</strong></td><td>Signup conversion &gt; 40%, Passkey adoption &gt; 15%</td><td>BAILAN ID live, RLS enabled on all tables</td><td>Legal terms incomplete, accounts unrecoverable</td></tr>
+            <tr><td><strong>Phase 2</strong></td><td>Cross-product usage &gt; 30%, monthly retention &gt; 25%</td><td>OIDC integration, permission matrix</td><td>Inconsistent service experience, data model churn</td></tr>
+            <tr><td><strong>Phase 3</strong></td><td>Paid conversion &gt; 3%, &gt; 10 enterprise customers</td><td>Multi-tenancy, audit, SAML</td><td>Organizational complexity out of control, cost structure imbalance</td></tr>
+          </tbody>
+</div>
         </table>
       </div>
     </div>
@@ -293,12 +560,20 @@
   <section id="matrix">
     <div class="wrap">
       <div class="sec-head">
+<div class="lang lang-zh">
         <div class="sec-eyebrow">04 · Matrix</div>
         <h2>產品矩陣架構圖</h2>
         <p class="sec-desc">母品牌負責信任，子品牌負責功能。每一條產品線都必須能回答：「沒有 BAILAN ID，它還能運作嗎？」</p>
+</div>
+<div class="lang lang-en">
+        <div class="sec-eyebrow">04 · Matrix</div>
+        <h2>Product Matrix Architecture</h2>
+        <p class="sec-desc">The parent brand owns trust; sub-brands own features. Every product line must be able to answer: "Without BAILAN ID, can it still run?"</p>
+</div>
       </div>
 
       <div class="tree">
+<div class="lang lang-zh">
 <span class="root">BAILAN GROUP</span> <span class="dim">（集團母品牌 · 信任來源）</span>
 │
 ├── <b>BAILAN ID</b> <span class="dim">統一會員 · 登入 · 身份</span>  ★ 核心
@@ -332,20 +607,74 @@
     ├── 對話助手
     ├── 文件摘要 / 翻譯
     └── 工作流程自動化
+</div>
+<div class="lang lang-en">
+<span class="root">BAILAN GROUP</span> <span class="dim">(group parent brand · source of trust)</span>
+│
+├── <b>BAILAN ID</b> <span class="dim">unified membership · sign-in · identity</span>  ★ Core
+│   ├── Register / sign in / sign out
+│   ├── Email verification · password recovery
+│   ├── Passkey (Face ID / Touch ID / fingerprint)
+│   ├── Member number · avatar · tier
+│   └── Authorization management (which services may access)
+│
+├── <b>BAILAN CLOUD</b> <span class="dim">cloud storage · file management</span>
+│   ├── File upload / download / sharing
+│   ├── Storage quota (by tier)
+│   └── Version history
+│
+├── <b>BAILAN KNOW</b> <span class="dim">knowledge · data · encyclopedia</span>
+│   ├── Personal notes (private)
+│   ├── Public knowledge base (collaborative)
+│   └── Full-text search
+│
+├── <b>BAILAN TOOLS</b> <span class="dim">online tools · digital services</span>
+│   ├── Format conversion (image / document / audio)
+│   ├── Developer tools (JSON / Base64 / Hash)
+│   └── Usable without signing in; sign-in unlocks batch
+│
+├── <b>BAILAN STORE</b> <span class="dim">virtual goods · digital marketplace</span>
+│   ├── License keys / serial numbers
+│   ├── Digital product downloads
+│   └── Orders · invoices · refunds
+│
+└── <b>BAILAN AI</b> <span class="dim">AI applications · smart assistant</span>
+    ├── Conversational assistant
+    ├── Document summary / translation
+    └── Workflow automation
+</div>
       </div>
 
       <div class="grid grid-3" style="margin-top:16px;">
         <div class="card">
+<div class="lang lang-zh">
           <h3>命名邏輯</h3>
           <p>統一「BAILAN + 功能英文單字」。全大寫、單字、不加中文副名。好處是跨語系一致、商標申請單純、網域規則統一（<span class="mono">cloud.bailan.xx</span>）。</p>
+</div>
+<div class="lang lang-en">
+          <h3>Naming Logic</h3>
+          <p>Always "BAILAN + one English word for the function." All caps, single word, no Chinese subtitle. The benefits: consistent across languages, simple trademark filing, uniform domain rules (<span class="mono">cloud.bailan.xx</span>).</p>
+</div>
         </div>
         <div class="card">
+<div class="lang lang-zh">
           <h3>上線順序邏輯</h3>
           <p>先做「不需要大量內容」的工具型產品（TOOLS），再往「需要累積」的內容型（KNOW）與儲存型（CLOUD），最後才是需要金流與信任的 STORE 與 AI。</p>
+</div>
+<div class="lang lang-en">
+          <h3>Launch Order Logic</h3>
+          <p>Start with tool-type products that don't need much content (TOOLS), then move to content-type (KNOW) and storage-type (CLOUD) products that need accumulation, and only then the ones requiring payment rails and trust (STORE and AI).</p>
+</div>
         </div>
         <div class="card">
+<div class="lang lang-zh">
           <h3>失敗退出機制</h3>
           <p>任一產品線若 12 個月內未達留存門檻，不直接關閉，而是降級為「TOOLS 裡的一個功能」，保留使用者資料與品牌資產。</p>
+</div>
+<div class="lang lang-en">
+          <h3>Failure Exit Mechanism</h3>
+          <p>If a product line hasn't hit its retention threshold within 12 months, don't shut it down — demote it to "a feature inside TOOLS," preserving user data and brand assets.</p>
+</div>
         </div>
       </div>
     </div>
@@ -355,12 +684,20 @@
   <section id="terms">
     <div class="wrap">
       <div class="sec-head">
+<div class="lang lang-zh">
         <div class="sec-eyebrow">05 · Terms</div>
         <h2>官方使用條款核心條款草案</h2>
         <p class="sec-desc">以下為草案，供內部討論與法務潤飾，非最終法律文件。</p>
+</div>
+<div class="lang lang-en">
+        <div class="sec-eyebrow">05 · Terms</div>
+        <h2>Core Clauses of the Official Terms of Service (Draft)</h2>
+        <p class="sec-desc">Below is a draft for internal discussion and legal polishing. Not a final legal document.</p>
+</div>
       </div>
 
       <div class="legal">
+<div class="lang lang-zh">
         <h4>第一條（適用範圍與定義）</h4>
         <p>1.1 本條款適用於 BAILAN TECHNOLOGY GROUP（下稱「本集團」）所提供之全部數位服務，包括但不限於 BAILAN ID、BAILAN CLOUD、BAILAN KNOW、BAILAN TOOLS、BAILAN STORE 及 BAILAN AI（合稱「本服務」）。</p>
         <p>1.2 「BAILAN ID」指本集團提供之中央帳號系統，為使用者存取本服務之唯一身份識別機制。</p>
@@ -408,6 +745,56 @@
         <p>9.3 本條款之解釋與適用，依本集團註冊地法律，並以其管轄法院為第一審管轄法院。</p>
 
         <p class="small" style="margin-top:22px;">草案版本 v1.0 · 2026-12 · 尚須經法律專業人員審閱。</p>
+</div>
+<div class="lang lang-en">
+        <h4>Article 1 (Scope and Definitions)</h4>
+        <p>1.1 These terms apply to all digital services provided by BAILAN TECHNOLOGY GROUP (the "Group"), including but not limited to BAILAN ID, BAILAN CLOUD, BAILAN KNOW, BAILAN TOOLS, BAILAN STORE and BAILAN AI (collectively, the "Services").</p>
+        <p>1.2 "BAILAN ID" refers to the Group's central account system, being the sole identity authentication mechanism for accessing the Services.</p>
+        <p>1.3 "User" refers to a natural person who has completed the BAILAN ID registration process and been verified by the Group.</p>
+
+        <h4>Article 2 (Single Account Principle)</h4>
+        <span class="hl">
+          2.1 Users need only register one BAILAN ID to use every service in the Group, with no need to register repeatedly.<br>
+          2.2 The membership identity, tier and permissions stored in BAILAN ID are the sole basis for a user's status across all Services.<br>
+          2.3 Each service may set its own conditions of use and paid eligibility according to its nature, but must not require users to create separate accounts.
+        </span>
+        <p>2.4 Users must not create multiple accounts for the same identity to circumvent usage limits, obtain improper benefits, or harm the rights of other users.</p>
+
+        <h4>Article 3 (Account Security and Authentication Methods)</h4>
+        <p>3.1 Users may complete identity verification using one or more of: email and password, Passkey (including device biometrics), or third-party identity providers.</p>
+        <p>3.2 When using Passkey, biometric verification (Face ID, Touch ID, fingerprint) is performed locally by the system components of the user's device. The Group <strong>will not obtain, transmit or store</strong> the user's facial images, fingerprints or other biometric data; the Group only receives and verifies public-key signatures generated by the device.</p>
+        <p>3.3 Users shall properly safeguard their authentication credentials. Operations completed with the user's authentication credentials are presumed to be performed by the user themselves.</p>
+        <p>3.4 When a user discovers unauthorized use of their account, they shall notify the Group immediately. The Group may suspend part of that account's functionality until security is confirmed.</p>
+
+        <h4>Article 4 (Data Collection, Use and Cross-border Transfer)</h4>
+        <p>4.1 Within the necessary scope of providing the Services, the Group collects: account identification data (email, nickname, avatar), member number, service usage records, device and sign-in logs.</p>
+        <p>4.2 Users may at any time view, correct, export or request deletion of their personal data in the member center. Deleting BAILAN ID terminates access to all Services.</p>
+        <p>4.3 The Group must not sell, rent out, or otherwise provide users' personal data to third parties for marketing purposes.</p>
+
+        <h4>Article 5 (Service Changes, Suspension and Termination)</h4>
+        <p>5.1 The Group may add, modify or terminate individual services for operational needs. When an individual service is terminated, the Group shall notify users a reasonable period in advance and provide a data export mechanism.</p>
+        <p>5.2 When a user violates these terms or the law, or infringes the rights of others, the Group may take measures including warning, limiting functionality, suspension or termination of the account, depending on severity.</p>
+        <p>5.3 Termination of an individual service does not affect the validity of BAILAN ID, and users may continue using other services.</p>
+
+        <h4>Article 6 (Paid Services and Refunds)</h4>
+        <p>6.1 Some services are subscription-based or metered; rates are as announced on each service's own page.</p>
+        <p>6.2 Unless otherwise provided by law or agreed on the service page, digital content already used and usage already consumed are non-refundable.</p>
+
+        <h4>Article 7 (Intellectual Property)</h4>
+        <p>7.1 Rights to the software, interfaces, trademarks, copy and related content of the Services belong to the Group or their lawful rights holders.</p>
+        <p>7.2 Content users create within the Services belongs to the users; users grant the Group a license to store, transmit and back it up within the necessary scope of providing the service.</p>
+
+        <h4>Article 8 (Limitation of Liability)</h4>
+        <p>8.1 The Services are provided "as is." The Group does not guarantee that the Services will be entirely uninterrupted or error-free, but will use commercially reasonable efforts to maintain availability.</p>
+        <p>8.2 The Group is not liable for damages caused by force majeure, third-party service outages, or problems with the user's device or network.</p>
+
+        <h4>Article 9 (Amendments and Governing Law)</h4>
+        <p>9.1 When these terms are amended, the Group will announce them on the official website and notify users by email. Material changes will be notified 30 days before they take effect.</p>
+        <p>9.2 Continued use of the Services after the changes take effect is deemed as acceptance of the amended terms.</p>
+        <p>9.3 The interpretation and application of these terms follow the laws of the Group's place of registration, with the courts of that jurisdiction having first-instance jurisdiction.</p>
+
+        <p class="small" style="margin-top:22px;">Draft version v1.0 · 2026-12 · Still subject to review by qualified legal counsel.</p>
+</div>
       </div>
     </div>
   </section>
@@ -415,9 +802,16 @@
   <section>
     <div class="wrap">
       <div class="cta-band">
+<div class="lang lang-zh">
         <h2>藍圖看完了，去試登入</h2>
         <p>文件說得再好，不如實際註冊一次。BAILAN ID 已可用 Email、Passkey 與機器人驗證。</p>
         <a class="btn btn-primary" href="./id/">前往 BAILAN ID</a>
+</div>
+<div class="lang lang-en">
+        <h2>You've read the blueprint — go try signing in</h2>
+        <p>No matter how well a document reads, it cannot beat actually registering once. BAILAN ID already supports email, Passkey, and bot verification.</p>
+        <a class="btn btn-primary" href="./id/">Go to BAILAN ID</a>
+</div>
       </div>
     </div>
   </section>
@@ -427,7 +821,7 @@
   <div class="wrap">
     <div class="foot-top">
       <div class="foot-brand">
-        <div class="logo"><img class="logo-img" src="./assets/logo-wide.png" alt="Bailan 擺爛科技"></div>
+        <div class="logo"><span class="bl-logo sm"></span></div>
         <p>BAILAN TECHNOLOGY GROUP<br>一個品牌，旗下多種數位產品，一個帳號通行所有服務。</p>
       </div>
       <div class="foot-cols">

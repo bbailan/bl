@@ -48,8 +48,8 @@ window.BAILAN_CONFIG = {
   /* ---------- 產品群入口 ---------- */
   hub: {
     // 所有產品線的清單來源（新增產品只改這個檔）
-    registryUrl: '../hub/apps.registry.json',
-    entryUrl: '../hub/'
+    registryUrl: '../app/apps.registry.json',
+    entryUrl: '../app/'
   },
 
   /* ---------- 會員設定 ---------- */

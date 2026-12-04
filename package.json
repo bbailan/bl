@@ -1,11 +1,11 @@
 {
   "name": "bailan-product-hub",
   "version": "1.0.0",
-  "description": "BAILAN 產品群入口 — 一個帳號，通行所有服務。新增產品只需改 hub/apps.registry.json。",
+  "description": "BAILAN 產品群入口 — 一個帳號，通行所有服務。新增產品只需改 app/apps.registry.json。",
   "private": true,
   "scripts": {
     "build": "node tools/build-apps.js",
-    "build:watch": "node tools/build-apps.js && echo '完成。開發時可搭配 npx serve . 預覽 http://localhost:3000/bl/hub/'"
+    "build:watch": "node tools/build-apps.js && echo '完成。開發時可搭配 npx serve . 預覽 http://localhost:3000/bl/app/'"
   },
   "keywords": ["bailan", "supabase", "static-site", "app-registry"],
   "license": "UNLICENSED"

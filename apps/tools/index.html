@@ -9,58 +9,92 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>BAILAN TOOLS</title>
 <meta name="description" content="BAILAN TOOLS — 線上工具 · 數位服務。BAILAN 產品群。">
+<link rel="icon" href="../../assets/icon-192.png" sizes="192x192" type="image/png">
 <link rel="manifest" href="../../manifest.webmanifest">
 <link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/i18n.css">
 <link rel="stylesheet" href="../app.css">
+<link rel="stylesheet" href="tools.css">
 </head>
 <body data-app="tools">
 <div class="aurora" aria-hidden="true"></div>
 
 <header class="app-bar">
   <div class="app-bar-inner">
-    <a class="app-back" href="../../hub/" aria-label="回到 BAILAN Hub">
+    <a class="app-back" href="../../app/" aria-label="回到 BAILAN Hub">
       <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
       <span>Hub</span>
     </a>
-    <span class="app-bar-name"><span class="app-bar-ic" aria-hidden="true">🧰</span>BAILAN TOOLS</span>
-    <a class="app-bar-cta" href="../../id/">登入</a>
+    <span class="app-bar-name"><span class="app-bar-ic" aria-hidden="true" data-icon="tools"></span>BAILAN TOOLS</span>
+    <span data-lang-switch></span>
+    <a class="app-bar-cta" href="../../id/" data-i18n="common.login">登入</a>
   </div>
 </header>
 
 <main class="app-main">
-  <section class="app-hero">
-    <span class="app-eyebrow"><span class="app-dot"></span>已啟用</span>
+  <section class="app-hero app-hero-compact">
+    <span class="app-eyebrow"><span class="app-dot"></span><span data-i18n="hub.enabled">已啟用</span></span>
     <h1 class="app-title">BAILAN TOOLS</h1>
-    <p class="app-tag">線上工具 · 數位服務</p>
-    <p class="app-desc">打開就能用的線上工具箱。免登入即可使用基本功能，登入後解鎖進階能力。</p>
+    <p class="app-tag" data-i18n="tools.tagline">線上工具 · 數位服務</p>
+    <p class="app-desc" data-i18n="tools.desc">打開就能用的線上工具箱。免登入即可使用基本功能，登入後解鎖進階能力。</p>
 
-    <div class="app-actions">
-      <a class="app-btn primary" href="../../id/" data-requires-login="0">開始使用</a>
-      <a class="app-btn ghost" href="../../hub/">看全部產品</a>
-    </div>
-
-    <div class="app-note" id="appNote">
+    <div class="app-note ok" id="privacyNote">
       <span class="app-note-ic" aria-hidden="true">🔒</span>
-      <span id="appNoteText">這個功能需要先登入 BAILAN ID。</span>
+      <span data-i18n="tools.privacy">所有處理都在你的裝置本機完成，檔案不會離開瀏覽器。</span>
     </div>
   </section>
 
-  <section class="app-section">
-    <h2 class="app-section-title">核心能力</h2>
-    <div class="app-features" id="appFeatures"></div>
+  <!-- 工具列表 -->
+  <section class="app-section" id="toolListSection">
+    <div class="tool-search-row">
+      <div class="tool-search">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" id="toolSearch" data-i18n-attr="placeholder:tools.search" placeholder="搜尋工具…" autocomplete="off">
+      </div>
+      <span class="tool-count" id="toolCount"></span>
+    </div>
+
+    <div class="tool-grid" id="toolGrid"></div>
+    <p class="tool-empty" id="toolEmpty" hidden data-i18n="tools.noResult">找不到符合的工具。</p>
   </section>
 
-  <section class="app-section">
-    <h2 class="app-section-title">規格</h2>
-    <div class="app-specs" id="appSpecs"></div>
+  <!-- 工具工作區（點開工具後顯示） -->
+  <section class="tool-panel" id="toolPanel" hidden>
+    <div class="tool-panel-head">
+      <button class="tool-back" id="toolBack" type="button">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+        <span data-i18n="common.back">返回</span>
+      </button>
+      <h2 class="tool-panel-title" id="toolPanelTitle"></h2>
+      <span class="tool-panel-desc" id="toolPanelDesc"></span>
+    </div>
+    <div class="tool-panel-body" id="toolPanelBody"></div>
   </section>
 </main>
 
 <footer class="app-foot">
   <span>© 2026 BAILAN TECHNOLOGY GROUP</span>
-  <a href="../../hub/">← 回到產品群入口</a>
+  <a href="../../app/" data-i18n="common.allProducts">← 回到產品群入口</a>
 </footer>
 
-<script src="../app.js"></script>
+<script src="../../assets/i18n.js"></script>
+<script src="../../assets/icons.js"></script>
+<script src="qr.js"></script>
+<script src="tools.js"></script>
+<script>
+(function () {
+  function paint() {
+    var map = window.BAILAN_ICONS || {};
+    var nodes = document.querySelectorAll('[data-icon]');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      var k = el.getAttribute('data-icon');
+      if (map[k]) el.innerHTML = '<span class="ic-svg">' + map[k] + '</span>';
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint);
+  else paint();
+})();
+</script>
 </body>
 </html>

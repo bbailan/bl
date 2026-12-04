@@ -1,0 +1,300 @@
+{
+  "$schema": "./apps.registry.schema.json",
+  "version": "2.0.0",
+  "updatedAt": "2026-12-04",
+  "group": {
+    "name": "BAILAN",
+    "fullName": "BAILAN TECHNOLOGY GROUP",
+    "tagline": {
+      "zh": "擺爛科技",
+      "en": "BAILAN TECH"
+    },
+    "motto": {
+      "zh": "一個帳號，通行所有服務",
+      "en": "One account, every service"
+    }
+  },
+  "categoryLabels": {
+    "core": {
+      "zh": "核心",
+      "en": "Core"
+    },
+    "storage": {
+      "zh": "儲存",
+      "en": "Storage"
+    },
+    "knowledge": {
+      "zh": "知識",
+      "en": "Knowledge"
+    },
+    "utility": {
+      "zh": "工具",
+      "en": "Utilities"
+    },
+    "commerce": {
+      "zh": "商城",
+      "en": "Commerce"
+    },
+    "ai": {
+      "zh": "AI",
+      "en": "AI"
+    },
+    "personal": {
+      "zh": "我的",
+      "en": "Personal"
+    }
+  },
+  "apps": [
+    {
+      "key": "id",
+      "name": "BAILAN ID",
+      "icon": "id",
+      "url": "../id/",
+      "tagline": {
+        "zh": "統一會員 · 登入 · 身份",
+        "en": "Unified membership · Sign-in · Identity"
+      },
+      "desc": {
+        "zh": "整個生態系的身份來源。註冊一次，Passkey 登入，會員編號、等級與權限全部沿用同一個身份。",
+        "en": "The identity source for the whole ecosystem. Register once, sign in with Passkey, and every member number, tier and permission follows the same identity."
+      },
+      "category": "core",
+      "status": "live",
+      "statusLabel": {
+        "zh": "已啟用",
+        "en": "Live"
+      },
+      "features": [
+        {
+          "zh": "Email / 密碼登入",
+          "en": "Email / password sign-in"
+        },
+        {
+          "zh": "Passkey（Face ID / Touch ID / 指紋）",
+          "en": "Passkey (Face ID / Touch ID / fingerprint)"
+        },
+        {
+          "zh": "會員編號 · 等級 · 頭像",
+          "en": "Member number · Tier · Avatar"
+        }
+      ],
+      "requiresLogin": false,
+      "accent": "#4c7dff"
+    },
+    {
+      "key": "cloud",
+      "name": "BAILAN CLOUD",
+      "icon": "cloud",
+      "url": "../apps/cloud/",
+      "tagline": {
+        "zh": "雲端儲存 · 檔案管理",
+        "en": "Cloud storage · File management"
+      },
+      "desc": {
+        "zh": "以 user_id 隔離的個人儲存空間。上傳、下載、整理檔案，空間配額依會員等級調整。",
+        "en": "Personal storage isolated by user_id. Upload, download and organise files, with quota adjusted by membership tier."
+      },
+      "category": "storage",
+      "status": "live",
+      "statusLabel": {
+        "zh": "已啟用",
+        "en": "Live"
+      },
+      "features": [
+        {
+          "zh": "檔案上傳 / 下載",
+          "en": "File upload / download"
+        },
+        {
+          "zh": "以 user_id 隔離空間",
+          "en": "Space isolated by user_id"
+        },
+        {
+          "zh": "配額依 tier 調整",
+          "en": "Quota scales with tier"
+        },
+        {
+          "zh": "資料夾 · 搜尋 · 拖放上傳",
+          "en": "Folders · Search · Drag-and-drop"
+        }
+      ],
+      "requiresLogin": true,
+      "accent": "#22d3ee",
+      "implementation": "full",
+      "note": {
+        "zh": "已含檔案工作區（登入後自動切換）",
+        "en": "Includes the file workspace (switches in after sign-in)"
+      }
+    },
+    {
+      "key": "know",
+      "name": "BAILAN KNOW",
+      "icon": "know",
+      "url": "../apps/know/",
+      "tagline": {
+        "zh": "知識 · 資料 · 百科",
+        "en": "Knowledge · Data · Encyclopedia"
+      },
+      "desc": {
+        "zh": "你的第二個大腦。個人筆記加上公開知識庫，讀取會員等級決定可用配額。",
+        "en": "Your second brain. Personal notes plus a public knowledge base, with quotas determined by membership tier."
+      },
+      "category": "knowledge",
+      "status": "live",
+      "statusLabel": {
+        "zh": "已啟用",
+        "en": "Live"
+      },
+      "features": [
+        {
+          "zh": "個人筆記",
+          "en": "Personal notes"
+        },
+        {
+          "zh": "公開知識庫",
+          "en": "Public knowledge base"
+        },
+        {
+          "zh": "依會員等級控配額",
+          "en": "Tier-based quotas"
+        }
+      ],
+      "requiresLogin": true,
+      "accent": "#a78bfa"
+    },
+    {
+      "key": "tools",
+      "name": "BAILAN TOOLS",
+      "icon": "tools",
+      "url": "../apps/tools/",
+      "tagline": {
+        "zh": "線上工具 · 數位服務",
+        "en": "Online tools · Digital services"
+      },
+      "desc": {
+        "zh": "打開就能用的線上工具箱。免登入即可使用基本功能，登入後解鎖進階能力。",
+        "en": "An online toolbox that works the moment you open it. Basic features need no sign-in; signing in unlocks the advanced ones."
+      },
+      "category": "utility",
+      "status": "live",
+      "statusLabel": {
+        "zh": "已啟用",
+        "en": "Live"
+      },
+      "features": [
+        {
+          "zh": "圖片 / 文件轉換",
+          "en": "Image / document conversion"
+        },
+        {
+          "zh": "開發者小工具",
+          "en": "Developer utilities"
+        },
+        {
+          "zh": "免登入可用，登入解鎖進階",
+          "en": "Usable offline, sign-in unlocks batch"
+        }
+      ],
+      "requiresLogin": false,
+      "accent": "#34d399"
+    },
+    {
+      "key": "store",
+      "name": "BAILAN STORE",
+      "icon": "store",
+      "url": "../apps/store/",
+      "tagline": {
+        "zh": "虛擬商品 · 數位商城",
+        "en": "Virtual goods · Digital marketplace"
+      },
+      "desc": {
+        "zh": "虛擬商品與數位授權的流通中心。訂單與發票掛在 user_id 上，跨裝置同步。",
+        "en": "The distribution centre for virtual goods and digital licences. Orders and invoices are attached to user_id and sync across devices."
+      },
+      "category": "commerce",
+      "status": "live",
+      "statusLabel": {
+        "zh": "已啟用",
+        "en": "Live"
+      },
+      "features": [
+        {
+          "zh": "授權碼 / 數位商品",
+          "en": "Licence keys / digital goods"
+        },
+        {
+          "zh": "訂單與發票",
+          "en": "Orders and invoices"
+        },
+        {
+          "zh": "訂單掛在 user_id 上",
+          "en": "Orders attached to user_id"
+        }
+      ],
+      "requiresLogin": true,
+      "accent": "#fbbf24"
+    },
+    {
+      "key": "ai",
+      "name": "BAILAN AI",
+      "icon": "ai",
+      "url": "../apps/ai/",
+      "tagline": {
+        "zh": "AI 應用 · 智慧助手",
+        "en": "AI apps · Smart assistant"
+      },
+      "desc": {
+        "zh": "智慧助手與工作流程自動化。可用模型與額度依會員等級與方案調整。",
+        "en": "Smart assistant and workflow automation. Available models and quotas adjust by membership tier and plan."
+      },
+      "category": "ai",
+      "status": "live",
+      "statusLabel": {
+        "zh": "已啟用",
+        "en": "Live"
+      },
+      "features": [
+        {
+          "zh": "對話助手",
+          "en": "Conversational assistant"
+        },
+        {
+          "zh": "工作流程自動化",
+          "en": "Workflow automation"
+        },
+        {
+          "zh": "依 tier 決定模型與額度",
+          "en": "Tier decides models and quotas"
+        }
+      ],
+      "requiresLogin": true,
+      "accent": "#f472b6"
+    }
+  ],
+  "quickLinks": [
+    {
+      "label": {
+        "zh": "官網",
+        "en": "Official site"
+      },
+      "url": "../index.html",
+      "icon": "home"
+    },
+    {
+      "label": {
+        "zh": "產品藍圖",
+        "en": "Blueprint"
+      },
+      "url": "../blueprint.html",
+      "icon": "blueprint"
+    },
+    {
+      "label": {
+        "zh": "BAILAN ID",
+        "en": "BAILAN ID"
+      },
+      "url": "../id/",
+      "icon": "id"
+    }
+  ]
+}

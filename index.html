@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="BAILAN">
 <meta name="description" content="BAILAN TECHNOLOGY GROUP 擺爛科技 — 一個品牌，旗下多種數位產品，一個帳號通行所有服務。">
 <title>BAILAN 擺爛科技 · 一個帳號，通行所有服務</title>
+<link rel="icon" href="./assets/icon-192.png" sizes="192x192" type="image/png">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="stylesheet" href="./assets/style.css">
 </head>
@@ -20,17 +21,29 @@
 <header class="nav">
   <div class="nav-inner">
     <a class="logo" href="./index.html" aria-label="BAILAN 擺爛科技 首頁">
-      <img class="logo-img" src="./assets/logo-wide.png" alt="Bailan 擺爛科技">
+      <span class="bl-logo"></span>
     </a>
+<div class="lang lang-zh">
     <nav class="nav-links" aria-label="主選單">
-      <a href="./hub/" style="color:#a9c0ff;font-weight:800;">產品群入口</a>
+      <a href="./app/" style="color:#a9c0ff;font-weight:800;">產品群入口</a>
       <a href="#ecosystem">生態系</a>
       <a href="#id">BAILAN ID</a>
       <a href="#matrix">產品矩陣</a>
       <a href="#roadmap">路線圖</a>
       <a href="./blueprint.html">藍圖文件</a>
     </nav>
-    <a class="nav-cta" href="./hub/">開啟 Hub</a>
+</div>
+<div class="lang lang-en">
+    <nav class="nav-links" aria-label="Main menu">
+      <a href="./app/" style="color:#a9c0ff;font-weight:800;">Product Hub</a>
+      <a href="#ecosystem">Ecosystem</a>
+      <a href="#id">BAILAN ID</a>
+      <a href="#matrix">Matrix</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="./blueprint.html">Blueprint</a>
+    </nav>
+</div>
+    <a class="nav-cta" href="./app/"><span class="lang lang-zh">開啟 Hub</span><span class="lang lang-en">Open Hub</span></a>
     <button class="burger" id="burger" aria-label="開啟選單" aria-expanded="false" aria-controls="drawer">
       <span></span>
     </button>
@@ -40,7 +53,7 @@
 <!-- ============ 手機選單 ============ -->
 <div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="選單">
   <button class="drawer-close" id="drawerClose" aria-label="關閉選單">✕</button>
-  <a href="./hub/" style="color:#a9c0ff;font-weight:800;">→ 產品群入口 Hub</a>
+  <a href="./app/" style="color:#a9c0ff;font-weight:800;">→ 產品群入口 Hub</a>
   <a href="#ecosystem">生態系</a>
   <a href="#id">BAILAN ID</a>
   <a href="#matrix">產品矩陣</a>
@@ -53,6 +66,7 @@
   <!-- ============ HERO ============ -->
   <section class="hero">
     <div class="wrap">
+<div class="lang lang-zh">
       <span class="badge"><span class="dot"></span>BAILAN TECHNOLOGY GROUP · 第一階段建置中</span>
       <h1>一個品牌，<br>旗下多種數位產品，<br><span class="grad">一個帳號通行所有服務。</span></h1>
       <p class="lede">
@@ -61,7 +75,7 @@
         註冊一次，Cloud、Know、Tools、Store、AI 全部沿用同一個身份。
       </p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="./hub/">開啟產品群入口</a>
+        <a class="btn btn-primary" href="./app/">開啟產品群入口</a>
         <a class="btn btn-ghost" href="./id/">建立 BAILAN ID</a>
         <a class="btn btn-ghost" href="./blueprint.html">閱讀完整藍圖</a>
       </div>
@@ -72,6 +86,29 @@
         <div class="stat"><div class="stat-num">∞</div><div class="stat-label">持續擴充</div></div>
         <div class="stat"><div class="stat-num">SSO</div><div class="stat-label">單一登入架構</div></div>
       </div>
+</div>
+<div class="lang lang-en">
+      <span class="badge"><span class="dot"></span>BAILAN TECHNOLOGY GROUP · Phase 1 under construction</span>
+      <h1>One brand,<br>many digital products,<br><span class="grad">one account for every service.</span></h1>
+      <p class="lede">
+        Bailan Technology is not an online store — it is a technology ecosystem that can keep growing
+        new products, services and members. We start with the hardest and most fundamental piece:
+        <strong style="color:#cfe0ff">BAILAN ID</strong> — register once, and Cloud, Know, Tools, Store
+        and AI all share the same identity.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="./app/">Open the Product Hub</a>
+        <a class="btn btn-ghost" href="./id/">Create BAILAN ID</a>
+        <a class="btn btn-ghost" href="./blueprint.html">Read the full blueprint</a>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="stat-num">1</div><div class="stat-label">account</div></div>
+        <div class="stat"><div class="stat-num">6</div><div class="stat-label">product lines</div></div>
+        <div class="stat"><div class="stat-num">∞</div><div class="stat-label">room to grow</div></div>
+        <div class="stat"><div class="stat-num">SSO</div><div class="stat-label">single sign-on</div></div>
+      </div>
+</div>
     </div>
   </section>
 
@@ -79,19 +116,40 @@
   <section id="hub-entry">
     <div class="wrap">
       <div class="sec-head">
+<div class="lang lang-zh">
         <div class="sec-eyebrow">Product Hub</div>
-        <h2>所有產品，從這一個入口出發</h2>
+        <h2>官網之外，還有一個可以加到主畫面的 Web App</h2>
         <p class="sec-desc">
-          BAILAN Hub 是整個產品群的單一入口。新增的產品會自動出現在這裡，
+          官網負責說明品牌，<strong style="color:#cfe0ff">BAILAN Hub</strong> 負責日常使用。
+          它是一個可加入主畫面的 Web App——全無網址列、底部四個分頁、圖示網格排開，
+          點開就像原生 App 一樣。新增的產品會自動出現在這裡，
           導覽列、會員頁、分類篩選與搜尋都會跟著更新——
           <strong style="color:#cfe0ff">新增一個產品，只需要動一個檔案。</strong>
         </p>
+</div>
+<div class="lang lang-en">
+        <div class="sec-eyebrow">Product Hub</div>
+        <h2>Beyond the site, a Web App you can put on your home screen</h2>
+        <p class="sec-desc">
+          The official site explains the brand; <strong style="color:#cfe0ff">BAILAN Hub</strong> is what you use daily.
+          It is a Web App you can add to the home screen — fullscreen with no address bar, four bottom tabs, and a grid of app icons
+          that opens just like a native app. New products appear here automatically —
+          the navigation, member page, category filters and search all follow.
+          <strong style="color:#cfe0ff">Adding a product means editing one file.</strong>
+        </p>
+</div>
       </div>
 
       <div class="hub-preview" id="hubPreview">
         <div class="hub-preview-grid"></div>
-        <a class="hub-preview-cta" href="./hub/">
+<div class="lang lang-zh">
+        <a class="hub-preview-cta" href="./app/">
           <span>開啟 BAILAN Hub</span>
+</div>
+<div class="lang lang-en">
+        <a class="hub-preview-cta" href="./app/">
+          <span>Open BAILAN Hub</span>
+</div>
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
         </a>
       </div>
@@ -102,6 +160,7 @@
   <section id="ecosystem">
     <div class="wrap">
       <div class="sec-head">
+<div class="lang lang-zh">
         <div class="sec-eyebrow">Ecosystem</div>
         <h2>我們賣的不是商品，是「一個入口」</h2>
         <p class="sec-desc">
@@ -109,9 +168,21 @@
           當使用者在 BAILAN CLOUD 存了檔案、在 BAILAN KNOW 寫了筆記、在 BAILAN STORE 買了授權，
           他離開的成本就從「換一家買」變成「搬家」——這才是我們要建立的護城河。
         </p>
+</div>
+<div class="lang lang-en">
+        <div class="sec-eyebrow">Ecosystem</div>
+        <h2>We don't sell products — we sell "one entrance"</h2>
+        <p class="sec-desc">
+          The logic of a traditional store is "sell things out". The logic of an ecosystem is
+          "keep users here". Once a user has files in BAILAN CLOUD, notes in BAILAN KNOW and
+          licences in BAILAN STORE, the cost of leaving shifts from "buying elsewhere" to "moving
+          everything" — that is the moat we are building.
+        </p>
+</div>
       </div>
 
       <div class="grid grid-3">
+<div class="lang lang-zh">
         <div class="card">
           <div class="card-icon">🧬</div>
           <h3>帳號是核心資產</h3>
@@ -127,6 +198,24 @@
           <h3>身份與權限分離</h3>
           <p>「你是誰」由 BAILAN ID 回答；「你能用什麼」由各產品自己決定。同一個帳號，在 CLOUD 是免費版、在 STORE 是付費會員，互不干擾。</p>
         </div>
+</div>
+<div class="lang lang-en">
+        <div class="card">
+          <div class="card-icon">🧬</div>
+          <h3>The account is the core asset</h3>
+          <p>BAILAN ID is not a login button — it is the master record of every user in the group. All products recognise a single user_id, and membership tier, paid eligibility and access rights all hang off it.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🧩</div>
+          <h3>Products are pluggable</h3>
+          <p>A new service does not need a rebuilt membership system; connect to BAILAN ID and it is open for business. The cost of adding a product line drops from "three months" to "two weeks".</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🔐</div>
+          <h3>Identity and permissions are separated</h3>
+          <p>"Who are you" is answered by BAILAN ID; "what you may use" is decided by each product. The same account is free tier in CLOUD and a paid member in STORE, without either interfering with the other.</p>
+        </div>
+</div>
       </div>
     </div>
   </section>
@@ -135,15 +224,28 @@
   <section id="id">
     <div class="wrap">
       <div class="sec-head">
+<div class="lang lang-zh">
         <div class="sec-eyebrow">Core Infrastructure</div>
         <h2>BAILAN ID：整個計畫的第一個核心產品</h2>
         <p class="sec-desc">
           它是集團的中央帳號系統（SSO）。背後只有三件事：<strong>一個資料庫、一套登入、一套權限</strong>。
           技術上採用 OAuth 2.0 與 OpenID Connect 標準，不自己發明協議——因為自己發明的協議，最後都會變成技術債。
         </p>
+</div>
+<div class="lang lang-en">
+        <div class="sec-eyebrow">Core Infrastructure</div>
+        <h2>BAILAN ID: the first core product of the whole plan</h2>
+        <p class="sec-desc">
+          It is the group's central account system (SSO). Behind it are only three things:
+          <strong>one database, one sign-in flow, one permission model</strong>. Technically it uses
+          the OAuth 2.0 and OpenID Connect standards rather than inventing a protocol — because
+          protocols you invent yourself eventually become technical debt.
+        </p>
+</div>
       </div>
 
       <div class="grid grid-3">
+<div class="lang lang-zh">
         <div class="card">
           <div class="card-icon">🗄️</div>
           <h3>中央會員資料庫</h3>
@@ -162,9 +264,31 @@
           <p>不同產品可獨立設定會員等級、付費資格與使用權限。用 <span class="mono">services</span> 欄位記錄開通狀態，新增子品牌不用改資料表。</p>
           <span class="tag soon">第二階段</span>
         </div>
+</div>
+<div class="lang lang-en">
+        <div class="card">
+          <div class="card-icon">🗄️</div>
+          <h3>Central member database</h3>
+          <p>Every product recognises the same user ID. Email, nickname, avatar and member number are stored once — change it once and the whole site follows, so you never get "three platforms, three nicknames".</p>
+          <span class="tag live">Implemented</span>
+        </div>
+        <div class="card">
+          <div class="card-icon">🔑</div>
+          <h3>Unified sign-in (SSO)</h3>
+          <p>Sign in once and other products reuse the session. Identity travels via OIDC ID Tokens, and every subdomain shares one session set — no retyping passwords.</p>
+          <span class="tag live">Implemented</span>
+        </div>
+        <div class="card">
+          <div class="card-icon">🛡️</div>
+          <h3>Permission management</h3>
+          <p>Each product can set its own tier, paid eligibility and access rights. Activation state lives in the <span class="mono">services</span> column, so adding a sub-brand requires no schema change.</p>
+          <span class="tag soon">Phase 2</span>
+        </div>
+</div>
       </div>
 
       <div class="grid grid-2" style="margin-top:16px;">
+<div class="lang lang-zh">
         <div class="card">
           <div class="card-icon">😴</div>
           <h3>為什麼叫「擺爛」？</h3>
@@ -181,6 +305,25 @@
             <span class="pill">RLS 資料隔離</span>
           </div>
         </div>
+</div>
+<div class="lang lang-en">
+        <div class="card">
+          <div class="card-icon">😴</div>
+          <h3>Why is it called "BAILAN" (slacking off)?</h3>
+          <p>Because we believe good technology should let people slack off with a clear conscience. The system does what it should on its own; people only decide "whether or not". This is both our brand attitude and our product acceptance criterion — any feature that makes life more tiring is built wrong.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🧾</div>
+          <h3>Sign-in methods and security baseline</h3>
+          <p>Three layers: email + password, Passkey (Face ID / Touch ID / fingerprint), and bot verification. A password is never the only option, and Passkey is never the only option either — they back each other up.</p>
+          <div class="pill-row">
+            <span class="pill">Email verification</span>
+            <span class="pill">Passkey / WebAuthn</span>
+            <span class="pill">Cloudflare Turnstile</span>
+            <span class="pill">RLS data isolation</span>
+          </div>
+        </div>
+</div>
       </div>
     </div>
   </section>
@@ -189,12 +332,20 @@
   <section id="matrix">
     <div class="wrap">
       <div class="sec-head">
+<div class="lang lang-zh">
         <div class="sec-eyebrow">Product Matrix</div>
         <h2>品牌架構：一個母品牌，六條產品線</h2>
         <p class="sec-desc">母品牌負責信任，子品牌負責功能。使用者記得住「BAILAN」，就夠了。</p>
+</div>
+<div class="lang lang-en">
+        <div class="sec-eyebrow">Product Matrix</div>
+        <h2>Brand architecture: one parent brand, six product lines</h2>
+        <p class="sec-desc">The parent brand owns trust; the sub-brands own features. It is enough for users to remember "BAILAN".</p>
+</div>
       </div>
 
       <div class="tree">
+<div class="lang lang-zh">
 <span class="root">BAILAN GROUP</span> <span class="dim">擺爛科技集團</span>
 │
 ├── <b>BAILAN ID</b> <span class="dim">統一會員 · 登入 · 身份</span>
@@ -221,11 +372,41 @@
 └── <b>BAILAN AI</b> <span class="dim">AI 應用 · 智慧助手</span>
     ├── 對話助手
     └── 工作流程自動化
+</div>
+<div class="lang lang-en">
+<span class="root">BAILAN GROUP</span> <span class="dim">Bailan Technology Group</span>
+│
+├── <b>BAILAN ID</b> <span class="dim">unified membership · sign-in · identity</span>
+│   ├── Email / password sign-in
+│   ├── Passkey (Face ID / Touch ID / fingerprint)
+│   └── Member number · avatar · tier
+│
+├── <b>BAILAN CLOUD</b> <span class="dim">cloud storage · file management</span>
+│   ├── File upload / download
+│   └── Storage quota (by membership tier)
+│
+├── <b>BAILAN KNOW</b> <span class="dim">knowledge · data · encyclopedia</span>
+│   ├── Personal notes
+│   └── Public knowledge base
+│
+├── <b>BAILAN TOOLS</b> <span class="dim">online tools · digital services</span>
+│   ├── Image / document conversion
+│   └── Developer utilities
+│
+├── <b>BAILAN STORE</b> <span class="dim">virtual goods · digital marketplace</span>
+│   ├── Licence keys · digital goods
+│   └── Orders · invoices
+│
+└── <b>BAILAN AI</b> <span class="dim">AI apps · smart assistant</span>
+    ├── Conversational assistant
+    └── Workflow automation
+</div>
       </div>
 
       <div class="table-wrap" style="margin-top:16px;">
         <table>
           <thead>
+<div class="lang lang-zh">
             <tr><th>產品線</th><th>定位</th><th>與 BAILAN ID 的關係</th><th>階段</th></tr>
           </thead>
           <tbody>
@@ -236,6 +417,19 @@
             <tr><td><strong>BAILAN STORE</strong></td><td>數位商城</td><td>訂單掛在 user_id 上</td><td>第二階段</td></tr>
             <tr><td><strong>BAILAN AI</strong></td><td>AI 助手</td><td>依 tier 決定模型與額度</td><td>第三階段</td></tr>
           </tbody>
+</div>
+<div class="lang lang-en">
+            <tr><th>Product line</th><th>Positioning</th><th>Relationship to BAILAN ID</th><th>Phase</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>BAILAN ID</strong></td><td>Central account system</td><td>Is the identity source itself (IdP)</td><td>Phase 1</td></tr>
+            <tr><td><strong>BAILAN CLOUD</strong></td><td>Cloud storage</td><td>Storage isolated by user_id</td><td>Phase 2</td></tr>
+            <tr><td><strong>BAILAN KNOW</strong></td><td>Knowledge base</td><td>Quota set by membership tier</td><td>Phase 2</td></tr>
+            <tr><td><strong>BAILAN TOOLS</strong></td><td>Online tools</td><td>Usable without sign-in; sign-in unlocks advanced</td><td>Phase 2</td></tr>
+            <tr><td><strong>BAILAN STORE</strong></td><td>Digital marketplace</td><td>Orders attached to user_id</td><td>Phase 2</td></tr>
+            <tr><td><strong>BAILAN AI</strong></td><td>AI assistant</td><td>Tier decides models and quotas</td><td>Phase 3</td></tr>
+          </tbody>
+</div>
         </table>
       </div>
     </div>
@@ -245,13 +439,21 @@
   <section id="roadmap">
     <div class="wrap">
       <div class="sec-head">
+<div class="lang lang-zh">
         <div class="sec-eyebrow">Roadmap</div>
         <h2>三階段落地路線</h2>
         <p class="sec-desc">不要一次做六個產品。先讓一個帳號真的能登入，其他才有意義。</p>
+</div>
+<div class="lang lang-en">
+        <div class="sec-eyebrow">Roadmap</div>
+        <h2>The three-phase roadmap</h2>
+        <p class="sec-desc">Do not build six products at once. First make one account genuinely work — everything else follows from that.</p>
+</div>
       </div>
 
       <div class="timeline">
         <div class="tl-item done">
+<div class="lang lang-zh">
           <div class="tl-phase">PHASE 1 · 0–6 個月</div>
           <h4>建立品牌與 BAILAN ID</h4>
           <p>目標：官網上線、會員系統可註冊可登入、品牌識別統一。</p>
@@ -262,8 +464,22 @@
             <li>會員資料表 + RLS 資料隔離</li>
             <li>使用條款與隱私政策</li>
           </ul>
+</div>
+<div class="lang lang-en">
+          <div class="tl-phase">PHASE 1 · 0–6 months</div>
+          <h4>Establish the brand and BAILAN ID</h4>
+          <p>Goal: the official site is live, the membership system supports sign-up and sign-in, and brand identity is unified.</p>
+          <ul class="tl-list">
+            <li>Official site + brand identity (this page)</li>
+            <li>BAILAN ID sign-up / sign-in / sign-out</li>
+            <li>Email verification, Passkey registration, bot verification</li>
+            <li>Member table + RLS data isolation</li>
+            <li>Terms of service and privacy policy</li>
+          </ul>
+</div>
         </div>
         <div class="tl-item">
+<div class="lang lang-zh">
           <div class="tl-phase">PHASE 2 · 6–18 個月</div>
           <h4>推出 3–5 個獨立服務</h4>
           <p>目標：每個服務都是獨立網域或路徑，但全部共用 BAILAN ID。</p>
@@ -273,8 +489,21 @@
             <li>建立權限矩陣：免費 / 專業 / 團隊</li>
             <li>會員中心：一頁看到所有已開通服務</li>
           </ul>
+</div>
+<div class="lang lang-en">
+          <div class="tl-phase">PHASE 2 · 6–18 months</div>
+          <h4>Launch 3–5 independent services</h4>
+          <p>Goal: every service has its own domain or path, yet they all share BAILAN ID.</p>
+          <ul class="tl-list">
+            <li>Start with CLOUD and TOOLS (low technical barrier, high usage frequency)</li>
+            <li>Adopt OIDC so sub-services obtain identity through a standard protocol</li>
+            <li>Build the permission matrix: free / pro / team</li>
+            <li>Member center: one page listing every activated service</li>
+          </ul>
+</div>
         </div>
         <div class="tl-item">
+<div class="lang lang-zh">
           <div class="tl-phase">PHASE 3 · 18 個月以後</div>
           <h4>公司化與集團化</h4>
           <p>目標：成立正式公司，拓展產品線，建立子公司架構。</p>
@@ -284,6 +513,18 @@
             <li>子公司獨立帳務，共用集團身份</li>
             <li>企業版 SSO（SAML / SCIM）</li>
           </ul>
+</div>
+<div class="lang lang-en">
+          <div class="tl-phase">PHASE 3 · 18 months and beyond</div>
+          <h4>Incorporation and becoming a group</h4>
+          <p>Goal: incorporate the company, expand product lines, and establish a subsidiary structure.</p>
+          <ul class="tl-list">
+            <li>Incorporate the company; handle legal, contracts and payments</li>
+            <li>BAILAN AI goes live and wires up billing</li>
+            <li>Subsidiaries keep separate accounting but share the group identity</li>
+            <li>Enterprise SSO (SAML / SCIM)</li>
+          </ul>
+</div>
         </div>
       </div>
     </div>
@@ -293,9 +534,16 @@
   <section>
     <div class="wrap">
       <div class="cta-band">
+<div class="lang lang-zh">
         <h2>先註冊，再談其他</h2>
         <p>BAILAN ID 現在就能用。建好之後，你會在會員中心看到六條產品線的開通狀態。</p>
         <a class="btn btn-primary" href="./id/">建立我的 BAILAN ID</a>
+</div>
+<div class="lang lang-en">
+        <h2>Register first, talk later</h2>
+        <p>BAILAN ID is usable right now. Once yours is set up, the member centre shows the activation status of all six product lines.</p>
+        <a class="btn btn-primary" href="./id/">Create my BAILAN ID</a>
+</div>
       </div>
     </div>
   </section>
@@ -305,7 +553,7 @@
   <div class="wrap">
     <div class="foot-top">
       <div class="foot-brand">
-        <div class="logo"><img class="logo-img" src="./assets/logo-wide.png" alt="Bailan 擺爛科技"></div>
+        <div class="logo"><span class="bl-logo sm"></span></div>
         <p>BAILAN TECHNOLOGY GROUP<br>一個品牌，旗下多種數位產品，一個帳號通行所有服務。</p>
       </div>
       <div class="foot-cols">
@@ -366,7 +614,7 @@
   });
 
   // ---- 產品群入口預覽：直接讀 registry，與 Hub 保持一致 ----
-  fetch('./hub/apps.registry.json',{cache:'no-cache'})
+  fetch('./app/apps.registry.json',{cache:'no-cache'})
     .then(function(r){return r.json();})
     .then(function(data){
       var grid=document.getElementById('hubPreview').querySelector('.hub-preview-grid');

@@ -1,0 +1,195 @@
+/* =========================================================
+   BAILAN CLOUD · 工作區樣式
+   檔案：apps/cloud/cloud.css
+   ---------------------------------------------------------
+   只放工作區（登入後的檔案管理介面）需要的樣式，
+   沿用 apps/app.css 的變數與 .app-btn 等基礎類別。
+   ========================================================= */
+
+/* ---------- 工作區標頭 ---------- */
+.cl-head{
+  display:flex;align-items:flex-end;justify-content:space-between;
+  gap:16px;flex-wrap:wrap;
+  padding:26px 0 16px;
+}
+.cl-who{
+  margin:0 0 5px;font-size:11.5px;font-weight:700;letter-spacing:.02em;
+  color:var(--text-3);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw;
+}
+.cl-title{
+  margin:0;font-size:clamp(24px,5.2vw,32px);font-weight:850;
+  letter-spacing:-.02em;line-height:1.15;
+}
+.cl-head-acts{display:flex;align-items:center;gap:8px}
+
+.app-btn.sm{padding:9px 16px;font-size:12.5px;border-radius:12px}
+
+/* ---------- 配額卡 ---------- */
+.cl-quota{
+  padding:15px 17px;border-radius:var(--radius);
+  background:linear-gradient(150deg,rgba(34,211,238,.10),rgba(255,255,255,.035) 55%);
+  border:1px solid var(--line);
+  margin-bottom:14px;
+}
+.cl-quota-top{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;margin-bottom:10px;
+}
+.cl-tier{
+  font-size:10.5px;font-weight:800;letter-spacing:.10em;
+  padding:4px 10px;border-radius:999px;
+  color:var(--accent);background:var(--accent-soft);
+  border:1px solid rgba(255,255,255,.12);
+  white-space:nowrap;
+}
+.cl-quota-num{
+  font-family:var(--mono);font-size:12.5px;font-weight:600;color:var(--text-2);
+  font-variant-numeric:tabular-nums;
+}
+.cl-bar{
+  height:6px;border-radius:999px;overflow:hidden;
+  background:rgba(255,255,255,.09);
+}
+.cl-bar-fill{
+  height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,var(--accent),var(--brand-2));
+  transition:width .5s var(--ease);
+}
+.cl-bar-fill.warn{background:linear-gradient(90deg,var(--warn),#f97316)}
+.cl-bar-fill.full{background:linear-gradient(90deg,#f97316,var(--err))}
+
+/* ---------- 狀態訊息 ---------- */
+.cl-msg{display:none;margin:0 0 14px;padding:10px 14px;border-radius:var(--radius-sm);font-size:12.5px;line-height:1.5}
+.cl-msg.show{display:block}
+.cl-msg.ok  {background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.32);color:#8ce8c0}
+.cl-msg.err {background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.32);color:#fca5a5}
+.cl-msg.info{background:rgba(76,125,255,.1);border:1px solid rgba(76,125,255,.30);color:#a9c0ff}
+.cl-msg.warn{background:rgba(251,191,36,.10);border:1px solid rgba(251,191,36,.30);color:#fcd34d}
+
+/* ---------- 主面板 ---------- */
+.cl-panel{
+  border:1px solid var(--line);border-radius:var(--radius-lg);
+  background:var(--surface);
+  overflow:hidden;
+}
+.cl-tools{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 13px;border-bottom:1px solid var(--line);
+  background:rgba(255,255,255,.022);
+}
+.cl-search{
+  position:relative;flex:1;display:flex;align-items:center;
+  background:rgba(0,0,0,.22);border:1px solid var(--line);
+  border-radius:12px;padding:0 11px;
+  transition:border-color .2s var(--ease);
+}
+.cl-search:focus-within{border-color:var(--accent)}
+.cl-search-ic{display:grid;place-items:center;color:var(--text-3);margin-right:7px}
+.cl-search input{
+  flex:1;min-width:0;border:0;outline:0;background:transparent;
+  color:var(--text);font-family:inherit;font-size:13px;
+  padding:9px 0;-webkit-appearance:none;
+}
+.cl-search input::placeholder{color:var(--text-3)}
+.cl-search input::-webkit-search-cancel-button{filter:invert(1) opacity(.5)}
+.cl-count{
+  font-size:11.5px;color:var(--text-3);white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+
+/* ---------- 麵包屑 ---------- */
+.cl-crumbs{
+  display:none;align-items:center;gap:4px;flex-wrap:wrap;
+  padding:9px 14px;border-bottom:1px solid var(--line);
+  font-size:12px;color:var(--text-2);
+}
+.cl-crumbs.show{display:flex}
+.cl-crumbs button{
+  border:0;background:transparent;padding:3px 6px;border-radius:7px;
+  color:var(--text-2);font:inherit;font-size:12px;cursor:pointer;
+}
+.cl-crumbs button:hover{background:var(--surface-2);color:var(--text)}
+.cl-crumbs .sep{color:var(--text-3);opacity:.6}
+
+/* ---------- 拖放區 ---------- */
+.cl-drop{position:relative;min-height:120px;transition:background .2s var(--ease)}
+.cl-drop.drag{background:var(--accent-soft)}
+.cl-drop.drag::after{
+  content:"放開以備份到雲端";
+  position:absolute;inset:8px;z-index:2;
+  display:grid;place-items:center;
+  border:2px dashed var(--accent);border-radius:var(--radius);
+  background:rgba(5,7,12,.72);
+  font-size:13px;font-weight:700;color:var(--accent);
+  pointer-events:none;
+}
+
+/* ---------- 檔案列 ---------- */
+.cl-list{display:flex;flex-direction:column}
+.cl-item{
+  display:flex;align-items:center;gap:11px;
+  padding:11px 14px;border-bottom:1px solid rgba(255,255,255,.055);
+  transition:background .18s var(--ease);
+}
+.cl-item:last-child{border-bottom:0}
+.cl-item:hover{background:rgba(255,255,255,.032)}
+.cl-item.is-folder{cursor:pointer}
+
+.cl-ic{
+  flex:none;display:grid;place-items:center;
+  width:34px;height:34px;border-radius:10px;
+  background:rgba(255,255,255,.06);border:1px solid var(--line);
+  color:var(--accent);
+}
+.cl-ic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cl-ic.folder{color:var(--warn);background:rgba(251,191,36,.09);border-color:rgba(251,191,36,.22)}
+
+.cl-meta{flex:1;min-width:0}
+.cl-name{
+  font-size:13.5px;font-weight:650;color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  line-height:1.35;
+}
+.cl-sub{
+  font-size:11px;color:var(--text-3);margin-top:2px;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.cl-acts{display:flex;gap:6px;flex:none}
+
+/* 小型動作鈕（.tw-btn 不在本頁時提供後備樣式） */
+.cl-acts .tw-btn{
+  border:1px solid var(--line);background:var(--surface);
+  color:var(--text-2);font:inherit;font-size:11.5px;font-weight:650;
+  padding:6px 11px;border-radius:9px;cursor:pointer;
+  transition:all .18s var(--ease);white-space:nowrap;
+}
+.cl-acts .tw-btn:hover{background:var(--surface-2);color:var(--text)}
+.cl-acts .tw-btn.danger:hover{
+  color:#fca5a5;border-color:rgba(248,113,113,.4);
+  background:rgba(248,113,113,.1);
+}
+
+/* ---------- 空狀態 ---------- */
+.cl-empty{
+  padding:44px 18px;text-align:center;
+  font-size:13px;line-height:1.7;color:var(--text-3);
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+}
+/* 有檔案時隱藏空狀態區塊（避免佔位） */
+.cl-body:empty{display:none}
+
+/* ---------- 手機 ---------- */
+@media (max-width:640px){
+  .cl-head{padding:20px 0 14px}
+  .cl-head-acts{width:100%}
+  .cl-head-acts .app-btn{flex:1;justify-content:center;text-align:center}
+  .cl-item{padding:10px 12px;gap:9px}
+  .cl-acts .tw-btn{padding:6px 9px;font-size:11px}
+  .cl-quota{padding:13px 14px}
+}
+@media (max-width:380px){
+  .cl-acts .tw-btn.danger{padding:6px 8px}
+  .cl-name{font-size:13px}
+}

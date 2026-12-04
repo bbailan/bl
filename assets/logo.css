@@ -1,0 +1,63 @@
+/* =========================================================
+   BAILAN · 共用文字 Logo
+   ---------------------------------------------------------
+   用法：<span class="bl-logo"></span>
+   純 CSS 排版，比圖片更清晰、更輕量、在任何解析度下都不糊。
+   ========================================================= */
+
+.bl-logo{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  user-select:none;
+  text-decoration:none;
+  color:inherit;
+  white-space:nowrap;
+}
+
+/* 圖標：品牌藍漸層的 M 形（與 hub 的 SVG 呼應） */
+.bl-logo-mark{
+  display:grid;
+  place-items:center;
+  width:32px;height:32px;
+  flex:0 0 auto;
+  border-radius:10px;
+  background:linear-gradient(140deg,#4c7dff,#8b5cf6);
+  color:#fff;
+  box-shadow:0 4px 14px rgba(76,125,255,.34);
+  font-weight:900;
+  font-size:15px;
+  letter-spacing:.04em;
+  line-height:1;
+}
+
+.bl-logo-text{
+  display:flex;
+  align-items:baseline;
+  gap:6px;
+  line-height:1;
+}
+
+.bl-logo-name{
+  font-size:15px;
+  font-weight:800;
+  letter-spacing:.09em;
+  color:var(--text,#eef2f8);
+}
+
+.bl-logo-sub{
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.13em;
+  color:var(--text-3,#63708a);
+  text-transform:uppercase;
+}
+
+/* 小尺寸變體（頁尾用） */
+.bl-logo.sm .bl-logo-mark{width:28px;height:28px;border-radius:9px;font-size:13px}
+.bl-logo.sm .bl-logo-name{font-size:13.5px}
+.bl-logo.sm .bl-logo-sub{font-size:10px}
+
+/* 深色底上需要提亮 */
+.bl-logo.on-dark .bl-logo-name{color:#fff}
+.bl-logo.on-dark .bl-logo-sub{color:rgba(255,255,255,.55)}

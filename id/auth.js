@@ -25,6 +25,26 @@
      0. 小工具
      ------------------------------------------------------------ */
   var $ = function (id) { return document.getElementById(id); };
+
+  /* 多語系：從 assets/i18n.js 的字典取值，找不到就原樣顯示 key */
+  var I18N = window.BAILAN_I18N;
+  function T(key, arg) {
+    if (I18N) {
+      var v = I18N.t(key);
+      if (v && v !== key) {
+        if (arg !== undefined) {
+          return v.replace(/\{0\}/g, arg);
+        }
+        return v;
+      }
+    }
+    return arg !== undefined ? key.replace(/\{0\}/g, arg) : key;
+  }
+  /* 語系切換時重畫所有動態文案 */
+  if (I18N) {
+    I18N.onChange(function () { window.__bailanRedrawAuth && window.__bailanRedrawAuth(); });
+  }
+
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -283,17 +303,17 @@
             theme: 'auto',
             callback: function (token) {
               self.tokens[scope.key] = token;
-              setCaptchaStatus(scope.boxId, scope.statusId, 'ok', '驗證完成，可以送出。');
+              setCaptchaStatus(scope.boxId, scope.statusId, 'ok', T('id.passkeyOk'));
               if (onSuccess) onSuccess(token);
             },
             'expired-callback': function () {
               self.tokens[scope.key] = null;
-              setCaptchaStatus(scope.boxId, scope.statusId, 'err', '驗證已過期，請重新完成。');
+              setCaptchaStatus(scope.boxId, scope.statusId, 'err', T('id.capExpired'));
               onSuccess && onSuccess(null);
             },
             'error-callback': function () {
               self.tokens[scope.key] = null;
-              setCaptchaStatus(scope.boxId, scope.statusId, 'err', '驗證發生錯誤，請重試。');
+              setCaptchaStatus(scope.boxId, scope.statusId, 'err', T('id.captchaFail'));
               onSuccess && onSuccess(null);
             }
           });
@@ -305,24 +325,24 @@
             theme: 'dark',
             callback: function (token) {
               self.tokens[scope.key] = token;
-              setCaptchaStatus(scope.boxId, scope.statusId, 'ok', '驗證完成，可以送出。');
+              setCaptchaStatus(scope.boxId, scope.statusId, 'ok', T('id.passkeyOk'));
               if (onSuccess) onSuccess(token);
             },
             'expired-callback': function () {
               self.tokens[scope.key] = null;
-              setCaptchaStatus(scope.boxId, scope.statusId, 'err', '驗證已過期，請重新完成。');
+              setCaptchaStatus(scope.boxId, scope.statusId, 'err', T('id.capExpired'));
               onSuccess && onSuccess(null);
             },
             'error-callback': function () {
               self.tokens[scope.key] = null;
-              setCaptchaStatus(scope.boxId, scope.statusId, 'err', '驗證發生錯誤，請重試。');
+              setCaptchaStatus(scope.boxId, scope.statusId, 'err', T('id.captchaFail'));
               onSuccess && onSuccess(null);
             }
           });
         });
       } else {
-        body.appendChild(el('p', 'small', '未設定機器人驗證服務（provider = none）。'));
-        setCaptchaStatus(scope.boxId, scope.statusId, 'info', '開發模式：已略過機器人驗證。');
+        body.appendChild(el('p', 'small', T('id.captchaNone')));
+        setCaptchaStatus(scope.boxId, scope.statusId, 'info', T('id.captchaDev'));
         this.tokens[scope.key] = 'dev-skip';
         if (onSuccess) onSuccess('dev-skip');
       }
@@ -337,7 +357,7 @@
       s.onerror = function () {
         var box = document.querySelector('.captcha-box.loading');
         if (box) box.classList.remove('loading');
-        setCaptchaStatus(scope_statusId, 'err', '無法載入機器人驗證元件，請檢查網路。');
+        setCaptchaStatus(scope_statusId, 'err', T('id.capLoadFail'));
       };
       document.head.appendChild(s);
     },
@@ -353,7 +373,7 @@
     s.src = src; s.async = true; s.defer = true;
     s.onload = function () { captcha.ready[key] = true; cb(); };
     s.onerror = function () {
-      if (scope) setCaptchaStatus(scope.boxId, scope.statusId, 'err', '無法載入機器人驗證元件，請檢查網路。');
+      if (scope) setCaptchaStatus(scope.boxId, scope.statusId, 'err', T('id.capLoadFail'));
     };
     document.head.appendChild(s);
   };
@@ -379,17 +399,17 @@
             theme: 'auto',
             callback: function (token) {
               self.tokens[scope.key] = token;
-              setCaptchaStatus(scope.boxId, scope.statusId, 'ok', '驗證完成，可以送出。');
+              setCaptchaStatus(scope.boxId, scope.statusId, 'ok', T('id.passkeyOk'));
               if (onSuccess) onSuccess(token);
             },
             'expired-callback': function () {
               self.tokens[scope.key] = null;
-              setCaptchaStatus(scope.boxId, scope.statusId, 'err', '驗證已過期，請重新完成。');
+              setCaptchaStatus(scope.boxId, scope.statusId, 'err', T('id.capExpired'));
               if (onSuccess) onSuccess(null);
             },
             'error-callback': function () {
               self.tokens[scope.key] = null;
-              setCaptchaStatus(scope.boxId, scope.statusId, 'err', '驗證發生錯誤，請重試。');
+              setCaptchaStatus(scope.boxId, scope.statusId, 'err', T('id.captchaFail'));
               if (onSuccess) onSuccess(null);
             }
           });
@@ -403,17 +423,17 @@
             theme: 'dark',
             callback: function (token) {
               self.tokens[scope.key] = token;
-              setCaptchaStatus(scope.boxId, scope.statusId, 'ok', '驗證完成，可以送出。');
+              setCaptchaStatus(scope.boxId, scope.statusId, 'ok', T('id.passkeyOk'));
               if (onSuccess) onSuccess(token);
             },
             'expired-callback': function () {
               self.tokens[scope.key] = null;
-              setCaptchaStatus(scope.boxId, scope.statusId, 'err', '驗證已過期，請重新完成。');
+              setCaptchaStatus(scope.boxId, scope.statusId, 'err', T('id.capExpired'));
               if (onSuccess) onSuccess(null);
             },
             'error-callback': function () {
               self.tokens[scope.key] = null;
-              setCaptchaStatus(scope.boxId, scope.statusId, 'err', '驗證發生錯誤，請重試。');
+              setCaptchaStatus(scope.boxId, scope.statusId, 'err', T('id.captchaFail'));
               if (onSuccess) onSuccess(null);
             }
           });
@@ -421,8 +441,8 @@
       }, scope);
     } else {
       finish(function () {
-        body.appendChild(el('p', 'small', '未設定機器人驗證服務（provider = none）。'));
-        setCaptchaStatus(scope.boxId, scope.statusId, 'info', '開發模式：已略過機器人驗證。');
+        body.appendChild(el('p', 'small', T('id.captchaNone')));
+        setCaptchaStatus(scope.boxId, scope.statusId, 'info', T('id.captchaDev'));
         self.tokens[scope.key] = 'dev-skip';
         if (onSuccess) onSuccess('dev-skip');
       });
@@ -470,7 +490,7 @@
       if (!client) {
         return Promise.reject(new Error('需要登入且連上後端才能新增 Passkey'));
       }
-      var label = name || (store.profile && store.profile.display_name) || '我的 Passkey';
+      var label = name || (store.profile && store.profile.display_name) || T('id.myPasskey');
 
       // 先向後端索取 challenge（由後端保管，前端不可自行產生）
       return self.backendRequest('passkey/register/challenge', {
@@ -546,6 +566,11 @@
             // 沒有後端時使用前端產生的 challenge（僅 demo，無法安全驗證）
             challengeB64 = self.bufToB64(self.randomChallenge(32));
           }
+          // ⚠️ 有填 email 但這台裝置/這個帳號沒有任何 Passkey →
+          //    立刻回明確錯誤，不要讓使用者白跑一趟 Face ID 卻得到看不懂的錯誤
+          if (email && data && data.hasPasskey === false) {
+            throw new Error('no_passkey_registered');
+          }
           return navigator.credentials.get({
             publicKey: {
               challenge: self.b64ToBuf(challengeB64),
@@ -572,16 +597,53 @@
         });
     },
 
-    /* --- 呼叫後端 Edge Function --- */
+    /* --- 呼叫後端 Edge Function ---
+       ⚠️ 關鍵修正：
+       Supabase JS v2 的 functions.invoke() 在收到非 2xx 時，會丟出
+       「Edge Function returned a non-2xx status code」這種沒有內容的通用錯誤，
+       把我們 Edge Function 真正回傳的 error code 全部蓋掉。
+       這裡改成直接用 fetch 呼叫，讓我們可以讀出回應主體，
+       把真實原因（no_passkey / rp_id_mismatch / origin_not_allowed ...）
+       如實呈現給使用者，而不是丟一句看不懂的英文。
+    ---------------------------------------------------------------- */
     backendRequest: function (fn, body) {
       if (!client) {
         return Promise.reject(new Error('CLOUD_MISSING'));
       }
-      return client.functions.invoke(fn, { body: body || {} }).then(function (r) {
-        var d = r && r.data;
-        if (r && r.error) throw r.error;
-        if (d && d.error) throw new Error(d.error);
-        return d || {};
+      var url = CFG.supabase.url.replace(/\/+$/, '') + '/functions/v1/' + fn;
+      return fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': CFG.supabase.publishableKey,
+          'Authorization': 'Bearer ' + CFG.supabase.publishableKey
+        },
+        body: JSON.stringify(body || {})
+      }).then(function (resp) {
+        return resp.text().then(function (text) {
+          var data = null;
+          try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+          if (!resp.ok) {
+            var code = (data && (data.error || data.message || data.code)) || ('HTTP_' + resp.status);
+            var err = new Error(code);
+            err.status = resp.status;
+            err.code = code;
+            err.detail = data;
+            throw err;
+          }
+          if (data && data.error) {
+            var e2 = new Error(data.error);
+            e2.status = resp.status;
+            e2.detail = data;
+            throw e2;
+          }
+          return data || {};
+        });
+      }, function (netErr) {
+        // 連不到後端（網路/DNS/CORS）
+        var e3 = new Error('Failed to send a request to the Edge Function');
+        e3.cause = netErr;
+        throw e3;
       });
     },
 
@@ -600,6 +662,13 @@
       var cap = captcha.token('login') || captcha.token('register');
       if (cap && cap !== 'dev-skip') p.bot_token = cap;
       return this.backendRequest(fn, p).then(function (res) {
+        // ⚠️ 只有後端明確回 ok:true 才算成功。
+        //    舊寫法用 Object.assign 強制蓋成 ok:true，會把後端的失敗原因吃掉。
+        if (res && res.ok === false) {
+          var e = new Error(res.error || 'backend_rejected');
+          e.detail = res;
+          throw e;
+        }
         return Object.assign({ ok: true }, res || {});
       });
     }
@@ -627,7 +696,7 @@
     $('memberView').classList.remove('hidden');
     $('btnLogout').classList.remove('hidden');
     $('btnClearCache').classList.remove('hidden');
-    $('topRight').textContent = 'BAILAN ID · 已登入';
+    $('topRight').textContent = T('id.signedInAs');
     renderProfile();
     renderServices();
     renderPasskeys();
@@ -639,12 +708,12 @@
     $('memberView').classList.add('hidden');
     $('btnLogout').classList.add('hidden');
     $('btnClearCache').classList.add('hidden');
-    $('topRight').textContent = '擺爛科技 · 統一會員';
+    $('topRight').textContent = T('id.brand');
   }
 
   function renderProfile() {
     var p = store.profile || {};
-    $('pName').textContent = p.display_name || (p.email ? p.email.split('@')[0] : '使用者');
+    $('pName').textContent = p.display_name || (p.email ? p.email.split('@')[0] : T('id.user'));
     $('pMail').textContent = p.email || '';
     $('pNo').textContent = p.member_no || 'BL-000000';
     var tierEl = $('pTier');
@@ -654,7 +723,7 @@
     av.innerHTML = '';
     if (p.avatar_url) {
       var img = document.createElement('img');
-      img.src = p.avatar_url; img.alt = '使用者頭像';
+      img.src = p.avatar_url; img.alt = T('id.userAvatar');
       img.onerror = function () { av.textContent = (p.display_name || 'B').charAt(0).toUpperCase(); };
       av.appendChild(img);
     } else {
@@ -664,7 +733,7 @@
 
   /* 各產品線子站對應路徑（相對 id/ 目錄） */
   var SERVICE_URLS = {
-    id: '../hub/',
+    id: '../app/',
     cloud: '../apps/cloud/',
     know: '../apps/know/',
     tools: '../apps/tools/',
@@ -682,11 +751,11 @@
       var box = el('a', 'svc' + (on ? ' on' : ''));
       if (url) {
         box.href = url;
-        box.setAttribute('aria-label', '前往 ' + s.name);
+        box.setAttribute('aria-label', T('id.goTo', s.name));
       }
       box.appendChild(el('div', 'svc-ic', s.icon));
       box.appendChild(el('div', 'svc-n', s.name));
-      box.appendChild(el('div', 'svc-s', on ? '已啟用' : '尚未開放'));
+      box.appendChild(el('div', 'svc-s', on ? T('id.svcLive') : T('id.svcSoon')));
       grid.appendChild(box);
     });
   }
@@ -698,26 +767,26 @@
     var items = store.passkeys || [];
     if (items.length) {
       badge.className = 'pk-badge';
-      badge.textContent = '已註冊 ' + items.length + ' 組 Passkey';
+      badge.textContent = T('id.pkCount', items.length);
     } else {
       badge.className = 'pk-badge none';
-      badge.textContent = '尚未註冊 Passkey';
+      badge.textContent = T('id.noPasskeyReg');
     }
     items.forEach(function (k) {
       var li = el('li', 'pk-item');
       (function(){ var d=el('div','pk-ic'); d.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.8 12.2 20 3m0 0h-5m5 0v5"/></svg>'; li.appendChild(d); })();
       var meta = el('div', 'pk-meta');
-      meta.appendChild(el('div', 'pk-name', k.name || '我的 Passkey'));
+      meta.appendChild(el('div', 'pk-name', k.name || T('id.myPasskey')));
       var d = k.created_at ? new Date(k.created_at).toLocaleDateString('zh-TW') : '';
-      meta.appendChild(el('div', 'pk-sub', (d ? '建立於 ' + d + ' · ' : '') + (k.synced ? '已同步雲端' : '僅本機')));
+      meta.appendChild(el('div', 'pk-sub', (d ? T('id.pkCreatedAt', d) + ' · ' : '') + (k.synced ? T('id.pkSynced') : T('id.pkLocalOnly'))));
       li.appendChild(meta);
-      var del = el('button', 'pk-del', '刪除');
+      var del = el('button', 'pk-del', T('common.delete'));
       del.type = 'button';
       del.addEventListener('click', function () {
         store.passkeys = store.passkeys.filter(function (x) { return x.id !== k.id; });
         store.persist();
         renderPasskeys();
-        toast('已移除本機 Passkey 紀錄', 'ok');
+        toast(T('id.toastPkRemoved'), 'ok');
       });
       li.appendChild(del);
       list.appendChild(li);
@@ -729,11 +798,11 @@
     var txt = $('syncText');
     if (store.mode === 'cloud') {
       bar.className = 'sync cloud';
-      txt.textContent = '已連線 Supabase 雲端 · ' +
-        (store.lastSync ? '最後同步 ' + new Date(store.lastSync).toLocaleTimeString('zh-TW') : '等待同步');
+      txt.textContent = T('id.syncCloud') + ' · ' +
+        (store.lastSync ? T('id.lastSync', new Date(store.lastSync).toLocaleTimeString()) : T('id.waitingSync'));
     } else {
       bar.className = 'sync local';
-      txt.textContent = '⚠️ 本機模式：資料只存在此瀏覽器，清除瀏覽資料會遺失';
+      txt.textContent = T('id.syncLocalWarn');
     }
   }
 
@@ -756,7 +825,7 @@
   }
 
   function verifyBotToken(token, action) {
-    if (!token) return Promise.reject(new Error('請先完成機器人驗證'));
+    if (!token) return Promise.reject(new Error(T('id.msgNeedCaptcha')));
     if (token === 'dev-skip') return Promise.resolve({ ok: true, dev: true });
     if (!client) {
       console.warn('[BAILAN] 缺少後端，機器人驗證 token 無法安全驗證（僅示範流程）。');
@@ -789,18 +858,18 @@
     var email = $('regEmail').value.trim();
     var pw = $('regPassword').value;
     var name = $('regName').value.trim();
-    if (!email || !pw) { setMsg(msg, 'err', '請填寫電子郵件與密碼'); return; }
-    if (pw.length < 8) { setMsg(msg, 'err', '密碼至少需要 8 個字元'); return; }
+    if (!email || !pw) { setMsg(msg, 'err', T('id.msgNeedFields')); return; }
+    if (pw.length < 8) { setMsg(msg, 'err', T('id.msgPwdShort')); return; }
 
     var token = captcha.token('register');
-    if (!token) { setMsg(msg, 'err', '請先完成機器人驗證'); return; }
+    if (!token) { setMsg(msg, 'err', T('id.msgNeedCaptcha')); return; }
 
     var btn = $('btnRegister');
     btn.disabled = true; btn.textContent = '驗證中…';
 
     verifyBotToken(token, 'register').then(function (bot) {
       if (bot && bot.degraded) {
-        setMsg(msg, 'warn', '⚠️ 機器人驗證後端尚未部署：本次僅完成前端驗證，無法真正阻擋自動化註冊。');
+        setMsg(msg, 'warn', T('id.msgCaptchaLocal'));
       }
       if (!client) {
         // 本機模式：建立本機 profile
@@ -810,9 +879,9 @@
         store.lastSync = new Date().toISOString();
         store.persist();
         state.loggedIn = true; state.user = fake;
-        setMsg(msg, 'warn', '⚠️ 本機模式：帳號只存在於此瀏覽器，未寫入雲端。清除瀏覽資料會遺失。');
+        setMsg(msg, 'warn', T('id.msgLocalReg'));
         showMember();
-        toast('已在本機建立帳號（未同步雲端）', 'ok');
+        toast(T('id.toastLocalReg'), 'ok');
         return;
       }
       return client.auth.signUp({
@@ -824,20 +893,20 @@
         if (r.data.session) {
           state.loggedIn = true; state.user = r.data.user;
           return store.syncAfterLogin(r.data.user).then(function () {
-            setMsg(msg, 'ok', '註冊成功，歡迎加入 BAILAN！');
+            setMsg(msg, 'ok', T('id.regSuccess'));
             showMember();
-            toast('註冊成功', 'ok');
+            toast(T('id.toastRegOk'), 'ok');
           });
         }
         // 需要 email 驗證
-        setMsg(msg, 'info', '註冊成功！我們已寄出驗證信，請先完成 Email 驗證再登入。');
-        toast('請查收驗證信', 'ok');
+        setMsg(msg, 'info', T('id.msgRegEmail'));
+        toast(T('id.toastCheckMail'), 'ok');
       });
     }).catch(function (err) {
       var m = (err && err.message) || '';
       if (/Failed to send a request to the Edge Function|FunctionsFetchError/i.test(m) && captchaBackendState === 'unknown') {
         // 極端情況：連 404 都沒拿到（網路層失敗），提示後端未就緒
-        setMsg(msg, 'err', '後端服務無法連線。若你剛建立 Supabase 專案，請先執行 sql/001_schema.sql 並部署 Edge Functions。');
+        setMsg(msg, 'err', T('id.msgNoBackend'));
       } else {
         setMsg(msg, 'err', friendlyError(err));
       }
@@ -855,17 +924,17 @@
     clearMsg(msg);
     var email = $('loginEmail').value.trim();
     var pw = $('loginPassword').value;
-    if (!email || !pw) { setMsg(msg, 'err', '請填寫電子郵件與密碼'); return; }
+    if (!email || !pw) { setMsg(msg, 'err', T('id.msgNeedFields')); return; }
 
     var token = captcha.token('login');
-    if (!token) { setMsg(msg, 'err', '請先完成機器人驗證'); return; }
+    if (!token) { setMsg(msg, 'err', T('id.msgNeedCaptcha')); return; }
 
     var btn = $('btnLogin');
     btn.disabled = true; btn.textContent = '驗證中…';
 
     verifyBotToken(token, 'login').then(function (bot) {
       if (bot && bot.degraded) {
-        setMsg(msg, 'warn', '⚠️ 機器人驗證後端尚未部署：本次僅完成前端驗證。');
+        setMsg(msg, 'warn', T('id.msgCaptchaLocalShort'));
       }
       if (!client) {
         var cached = store.readCache();
@@ -875,17 +944,17 @@
         state.user = { id: cached.profile.id, email: cached.profile.email };
         store.profile = cached.profile;
         showMember();
-        setMsg(msg, 'ok', '已從本機快取登入。');
-        toast('本機登入成功', 'ok');
+        setMsg(msg, 'ok', T('id.msgLocalLogin'));
+        toast(T('id.toastLocalLogin'), 'ok');
         return;
       }
       return client.auth.signInWithPassword({ email: email, password: pw }).then(function (r) {
         if (r.error) throw r.error;
         state.loggedIn = true; state.user = r.data.user;
         return store.syncAfterLogin(r.data.user).then(function () {
-          setMsg(msg, 'ok', '登入成功。');
+          setMsg(msg, 'ok', T('id.msgLoginOk'));
           showMember();
-          toast('歡迎回來', 'ok');
+          toast(T('id.loginSuccess'), 'ok');
         });
       });
     }).catch(function (err) {
@@ -901,7 +970,7 @@
     var msg = $('loginMsg');
     clearMsg(msg);
     if (!pk.supported()) {
-      setMsg(msg, 'warn', '此瀏覽器不支援 Passkey。請改用密碼登入，或改用 iOS 16+ / Android 9+ 的瀏覽器。');
+      setMsg(msg, 'warn', T('id.msgNoPasskeyBr'));
       return;
     }
     var email = $('loginEmail').value.trim() || null;
@@ -913,16 +982,24 @@
     pk.login(email).then(function (res) {
       if (res && res.ok === false && res.local) {
         // 沒有後端：只能本機示範
-        setMsg(msg, 'warn', '⚠️ 目前為本機模式：Passkey 介面已觸發，但簽章未經後端驗證，無法完成安全登入。');
-        toast('本機示範模式', 'err');
+        setMsg(msg, 'warn', T('id.msgPkLocal'));
+        toast(T('id.toastLocalDemo'), 'err');
         return;
       }
       if (res && res.ok) {
-        setMsg(msg, 'ok', 'Passkey 驗證成功，登入中…');
-        toast('Passkey 驗證成功', 'ok');
+        setMsg(msg, 'ok', T('id.msgPkVerify'));
+        toast(T('id.toastPkVerify'), 'ok');
         // 後端回傳一次性 token_hash → 用它換 Supabase session
+        // ⚠️ verifyOtp 的 type 在不同 Supabase 版本對 magiclink / email 的支援不一樣，
+        //    依序嘗試，成功就停。
         var exchange = (client && res.token_hash)
           ? client.auth.verifyOtp({ type: 'magiclink', token_hash: res.token_hash })
+              .then(function (r) {
+                if (r && r.error) {
+                  return client.auth.verifyOtp({ type: 'email', token_hash: res.token_hash });
+                }
+                return r;
+              })
           : Promise.resolve({ data: null, error: null });
 
         exchange.then(function (r) {
@@ -935,7 +1012,7 @@
           .catch(function (err) {
             // 換 session 失敗時仍讓使用者看到已驗證狀態，但明確提示
             console.warn('[BAILAN] Passkey session 交換失敗：', err);
-            setMsg(msg, 'warn', 'Passkey 驗證成功，但登入階段未完成，請改用密碼登入。');
+            setMsg(msg, 'warn', T('id.msgPkPartial'));
             showMember();
           });
       }
@@ -949,9 +1026,9 @@
 
   /* ---------- Passkey 註冊 ---------- */
   function doAddPasskey() {
-    if (!state.loggedIn) { toast('請先登入', 'err'); return; }
+    if (!state.loggedIn) { toast(T('id.toastNeedLogin'), 'err'); return; }
     if (!pk.supported()) {
-      toast('此瀏覽器不支援 Passkey', 'err');
+      toast(T('id.toastNoPkSupport'), 'err');
       return;
     }
     var name = window.prompt('為這組 Passkey 取個名字（例如：iPhone、MacBook）', defaultPasskeyName());
@@ -962,7 +1039,7 @@
 
     pk.register(name.trim()).then(function (item) {
       renderPasskeys();
-      toast(item && item.synced ? 'Passkey 已註冊並同步雲端' : 'Passkey 已註冊（僅本機）', 'ok');
+      toast(item && item.synced ? T('id.toastPkAddedCloud') : T('id.toastPkAdded'), 'ok');
     }).catch(function (err) {
       toast(friendlyError(err), 'err');
     }).then(function () {
@@ -986,23 +1063,23 @@
     var msg = $('forgotMsg');
     clearMsg(msg);
     var email = $('forgotEmail').value.trim();
-    if (!email) { setMsg(msg, 'err', '請填寫電子郵件'); return; }
+    if (!email) { setMsg(msg, 'err', T('id.msgNeedEmail')); return; }
     var token = captcha.token('forgot');
-    if (!token) { setMsg(msg, 'err', '請先完成機器人驗證'); return; }
+    if (!token) { setMsg(msg, 'err', T('id.msgNeedCaptcha')); return; }
     var btn = $('btnForgot');
     btn.disabled = true; btn.textContent = '送出中…';
 
     verifyBotToken(token, 'forgot').then(function () {
       if (!client) {
-        setMsg(msg, 'warn', '⚠️ 本機模式：無法寄出重設信。');
+        setMsg(msg, 'warn', T('id.msgLocalReset'));
         return;
       }
       return client.auth.resetPasswordForEmail(email, {
         redirectTo: location.origin + location.pathname
       }).then(function (r) {
         if (r.error) throw r.error;
-        setMsg(msg, 'ok', '重設信已寄出，請查收信箱。');
-        toast('已寄出重設信', 'ok');
+        setMsg(msg, 'ok', T('id.msgResetSent'));
+        toast(T('id.toastResetSent'), 'ok');
       });
     }).catch(function (err) {
       setMsg(msg, 'err', friendlyError(err));
@@ -1015,23 +1092,49 @@
   /* ---------- 錯誤訊息轉換 ---------- */
   function friendlyError(err) {
     var msg = (err && err.message) || String(err);
-    if (/Invalid login credentials/i.test(msg)) return 'Email 或密碼錯誤。';
-    if (/User already registered/i.test(msg)) return '此 Email 已經註冊過了，請直接登入。';
-    if (/Password should be/i.test(msg)) return '密碼強度不足，請至少 8 個字元。';
-    if (/Email not confirmed/i.test(msg)) return '請先完成 Email 驗證。';
+    /* ---- Passkey / Edge Function 專屬錯誤碼 ---- */
+    if (/no_passkey_registered/i.test(msg))
+      return T('id.errNoPasskeyReg');
+    if (/unknown_credential/i.test(msg))
+      return T('id.errUnknownCred');
+    if (/no_challenge/i.test(msg))
+      return T('id.errPkExpired');
+    if (/challenge_expired/i.test(msg))
+      return T('id.errPkExpired');
+    if (/rp_id_mismatch/i.test(msg))
+      return T('id.errRpMismatch');
+    if (/origin_not_allowed/i.test(msg))
+      return T('id.errOriginDenied');
+    if (/invalid_signature/i.test(msg))
+      return T('id.errPkInvalid');
+    if (/counter_regression/i.test(msg))
+      return T('id.errCounterRegress');
+    if (/login_required/i.test(msg))
+      return T('id.errLoginRequired');
+    if (/verify_error|key_load_failed/i.test(msg))
+      return T('id.errPkVerifyFail');
+    if (/service_role_not_configured/i.test(msg))
+      return T('id.errNoServiceRole');
+    if (/Edge Function returned a non-2xx status code/i.test(msg))
+      return T('id.errEdgeHttp');
+    /* ---- Supabase Auth 通用錯誤 ---- */
+    if (/Invalid login credentials/i.test(msg)) return T('id.errBadCreds');
+    if (/User already registered/i.test(msg)) return T('id.errAlreadyReg');
+    if (/Password should be/i.test(msg)) return T('id.errWeakPwd');
+    if (/Email not confirmed/i.test(msg)) return T('id.errNotConfirmed');
     if (/over_email_send_rate_limit|email rate limit exceeded/i.test(msg))
-      return '驗證信寄送已達上限（Supabase 免費方案每小時約 2~4 封）。請等 1 小時，或到 Supabase → Authentication → Providers → Email 關閉「Confirm email」後再試。';
-    if (/over_request_rate_limit/i.test(msg)) return '請求過於頻繁，請等 1~2 分鐘再試。';
-    if (/rate limit|too many/i.test(msg)) return '嘗試次數過多，請稍後再試。';
-    if (/CLOUD_MISSING/.test(msg)) return '尚未串接雲端後端，目前為本機模式。';
-    if (/NotAllowedError/.test(msg)) return '已取消或未在時限內完成驗證。';
-    if (/InvalidStateError/.test(msg)) return '此 Passkey 已存在於本裝置。';
-    if (/NotSupportedError/.test(msg)) return '此瀏覽器不支援 Passkey，請改用密碼登入。';
-    if (/AbortError/.test(msg)) return '操作已中止。';
+      return T('id.errMailRate');
+    if (/over_request_rate_limit/i.test(msg)) return T('id.errReqRate');
+    if (/rate limit|too many/i.test(msg)) return T('id.errTooMany');
+    if (/CLOUD_MISSING/.test(msg)) return T('id.errCloudMissing');
+    if (/NotAllowedError/.test(msg)) return T('id.errNotAllowed');
+    if (/InvalidStateError/.test(msg)) return T('id.errInvalidState');
+    if (/NotSupportedError/.test(msg)) return T('id.errNotSupported');
+    if (/AbortError/.test(msg)) return T('id.errAborted');
     if (/Failed to send a request to the Edge Function|FunctionsFetchError/i.test(msg))
-      return '後端服務尚未部署或暫時無法連線，請稍後再試（詳見 README 的 Edge Function 部署章節）。';
-    if (/email_address_invalid/i.test(msg)) return '此 Email 格式不被接受，請換一個信箱。';
-    if (/signup is disabled/i.test(msg)) return '此專案已關閉註冊功能，請到 Supabase → Authentication → Providers 開啟 Email 註冊。';
+      return T('id.errFetchFailed');
+    if (/email_address_invalid/i.test(msg)) return T('id.errBadEmail');
+    if (/signup is disabled/i.test(msg)) return T('id.errSignupOff');
     return msg;
   }
 
@@ -1095,7 +1198,7 @@
         state.loggedIn = false; state.user = null;
         store.profile = null; store.passkeys = []; store.persist();
         showGuest();
-        toast('已登出', 'ok');
+        toast(T('id.toastLoggedOut'), 'ok');
       };
       if (client) client.auth.signOut().then(done).catch(done);
       else done();
@@ -1106,7 +1209,7 @@
       if (!window.confirm('確定要清除此瀏覽器內的 BAILAN ID 本機資料嗎？')) return;
       store.clearCache();
       try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
-      toast('已清除本機資料', 'ok');
+      toast(T('id.toastCleared'), 'ok');
       location.reload();
     });
 
@@ -1127,7 +1230,7 @@
       };
       store.updateProfile(patch).then(function () {
         renderProfile();
-        toast('已更新', 'ok');
+        toast(T('id.toastUpdated'), 'ok');
       }).catch(function (err) {
         toast(friendlyError(err), 'err');
       });
@@ -1178,18 +1281,18 @@
       // 離線 / 恢復連線自動同步
       window.addEventListener('online', function () {
         if (store.mode !== 'cloud' || !client) return;
-        toast('已恢復連線，正在同步…', 'ok');
+        toast(T('id.toastSyncing'), 'ok');
         client.auth.getSession().then(function (r) {
           var sess = r && r.data && r.data.session;
           if (!sess) return;
           return store.syncAfterLogin(sess.user).then(function () {
             renderProfile(); renderServices(); updateSyncBar();
-            toast('同步完成', 'ok');
+            toast(T('id.toastSyncDone'), 'ok');
           });
         }).catch(function () {});
       });
       window.addEventListener('offline', function () {
-        toast('已離線，仍可讀取本機快取', 'err');
+        toast(T('id.toastOffline'), 'err');
       });
     });
   }
