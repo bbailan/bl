@@ -106,6 +106,8 @@ create policy know_notes_public_read on public.know_notes
 drop policy if exists store_products_read on public.store_products;
 create policy store_products_read on public.store_products
   for select using (active = true);
+-- ⚠️ 必須啟用 RLS，否則上面的 policy 不會生效（authenticated 會繞過 active 條件讀到全部商品）
+alter table public.store_products enable row level security;
 
 drop policy if exists store_orders_own on public.store_orders;
 create policy store_orders_own on public.store_orders
