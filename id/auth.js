@@ -467,29 +467,42 @@
       if (!this.supported()) {
         return Promise.reject(new Error('此瀏覽器不支援 Passkey（WebAuthn）'));
       }
-      var challenge = this.randomChallenge(32);
+      if (!client) {
+        return Promise.reject(new Error('需要登入且連上後端才能新增 Passkey'));
+      }
+      var label = name || (store.profile && store.profile.display_name) || '我的 Passkey';
 
-      return navigator.credentials.create({
-        publicKey: {
-          challenge: challenge,
-          rp: { name: this.rpName },
-          user: {
-            id: this.randomChallenge(16),
-            name: (store.profile && store.profile.email) || 'bailan-user',
-            displayName: name || (store.profile && store.profile.display_name) || 'BAILAN 使用者'
-          },
-          pubKeyCredParams: [
-            { type: 'public-key', alg: -7 },   // ES256
-            { type: 'public-key', alg: -257 }  // RS256
-          ],
-          authenticatorSelection: {
-            residentKey: 'preferred',
-            userVerification: 'preferred',
-            authenticatorAttachment: 'platform'
-          },
-          timeout: 60000,
-          attestation: 'none'
-        }
+      // 先向後端索取 challenge（由後端保管，前端不可自行產生）
+      return self.backendRequest('passkey/register/challenge', {
+        email: (store.profile && store.profile.email) || null
+      }).then(function (data) {
+        if (!data || !data.challenge) throw new Error('CHALLENGE_FAILED');
+        var uid = (data.user && data.user.id) || (store.profile && store.profile.id) || '';
+        // WebAuthn user.id 必須是 1~64 bytes 的 Buffer
+        var userBytes = new Uint8Array(uid.length);
+        for (var i = 0; i < uid.length; i++) userBytes[i] = uid.charCodeAt(i) & 0xff;
+
+        return navigator.credentials.create({
+          publicKey: {
+            challenge: self.b64ToBuf(data.challenge),
+            rp: data.rp || { name: self.rpName },
+            user: {
+              id: userBytes,
+              name: (store.profile && store.profile.email) || 'bailan-user',
+              displayName: label
+            },
+            pubKeyCredParams: data.pubKeyCredParams || [
+              { type: 'public-key', alg: -7 },
+              { type: 'public-key', alg: -257 }
+            ],
+            authenticatorSelection: data.authenticatorSelection || {
+              residentKey: 'preferred',
+              userVerification: 'preferred'
+            },
+            timeout: data.timeout || 60000,
+            attestation: 'none'
+          }
+        });
       }).then(function (cred) {
         var rp = cred.response;
         var payload = {
@@ -497,14 +510,13 @@
           rawId: self.bufToB64(cred.rawId),
           type: cred.type,
           authenticatorAttachment: cred.authenticatorAttachment,
-          response: {
-            clientDataJSON: self.bufToB64(rp.clientDataJSON),
-            attestationObject: self.bufToB64(rp.attestationObject)
-          },
+          credentialId: self.bufToB64(cred.rawId),
+          clientDataJSON: self.bufToB64(rp.clientDataJSON),
+          attestationObject: self.bufToB64(rp.attestationObject),
           transports: (cred.getTransports ? cred.getTransports() : []) || [],
-          name: name || (store.profile && store.profile.display_name) || '我的 Passkey'
+          name: label
         };
-        return self.sendToBackend('passkey/register', payload).then(function (res) {
+        return self.backendRequest('passkey/register/verify', payload).then(function (res) {
           var item = {
             id: payload.id,
             name: payload.name,
@@ -893,13 +905,24 @@
       if (res && res.ok) {
         setMsg(msg, 'ok', 'Passkey 驗證成功，登入中…');
         toast('Passkey 驗證成功', 'ok');
-        if (client && res.session) {
-          client.auth.setSession(res.session).then(function () {
-            return store.syncAfterLogin(res.user || { id: res.user_id, email: email });
-          }).then(function () { showMember(); });
-        } else {
-          showMember();
-        }
+        // 後端回傳一次性 token_hash → 用它換 Supabase session
+        var exchange = (client && res.token_hash)
+          ? client.auth.verifyOtp({ type: 'magiclink', token_hash: res.token_hash })
+          : Promise.resolve({ data: null, error: null });
+
+        exchange.then(function (r) {
+          if (r && r.error) throw r.error;
+          var u = (r && r.data && r.data.user) || null;
+          return store.syncAfterLogin(
+            u || res.user || { id: res.user_id, email: res.email || email }
+          );
+        }).then(function () { showMember(); })
+          .catch(function (err) {
+            // 換 session 失敗時仍讓使用者看到已驗證狀態，但明確提示
+            console.warn('[BAILAN] Passkey session 交換失敗：', err);
+            setMsg(msg, 'warn', 'Passkey 驗證成功，但登入階段未完成，請改用密碼登入。');
+            showMember();
+          });
       }
     }).catch(function (err) {
       setMsg(msg, 'err', friendlyError(err));

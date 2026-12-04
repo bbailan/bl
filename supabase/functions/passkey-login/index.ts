@@ -1,347 +1,484 @@
 /* =========================================================
-   BAILAN ID · Supabase Edge Function：passkey-login
+   BAILAN ID · Supabase Edge Function：passkey
    ---------------------------------------------------------
-   用途：
-     1) /passkey/login/challenge → 產生不可預測 challenge，回給前端
-     2) /passkey/login/verify    → 驗證 WebAuthn 簽章，通過後核發 session
-   部署：supabase functions deploy passkey-login
-   環境變數：WEBAUTHN_RP_ID（例如 USERNAME.github.io）
-             WEBAUTHN_RP_NAME（BAILAN ID）
-             WEBAUTHN_ORIGINS（逗號分隔，例如 https://USERNAME.github.io）
+   路由：
+     POST /functions/v1/passkey/register/challenge  產生註冊 challenge
+     POST /functions/v1/passkey/register/verify     驗證並儲存憑證
+     POST /functions/v1/passkey/login/challenge     產生登入 challenge
+     POST /functions/v1/passkey/login/verify        驗證簽章並核發 session
+   環境變數：
+     WEBAUTHN_RP_ID       例如 bbailan.github.io
+     WEBAUTHN_RP_NAME     例如 BAILAN ID
+     WEBAUTHN_ORIGINS     逗號分隔，例如 https://bbailan.github.io
    ⚠️ challenge 必須由後端保管並一次性使用，這是整個流程的安全核心。
    ========================================================= */
 
-import { serve } from "https://esm.sh/@supabase/functions-js@2.3.1";
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
 
-/* ---------- WebAuthn 最小實作（COSE ↔ 簽章驗證） ---------- */
-
-function base64urlToBuffer(b64) {
-  const s = b64.replace(/-/g, "+").replace(/_/g, "/");
-  const pad = s.length % 4 ? "=".repeat(4 - (s.length % 4)) : "";
-  const bin = atob(s + pad);
-  const arr = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-  return arr.buffer;
+function json(status: number, body: unknown) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json", ...CORS },
+  });
 }
 
-function bufferToBase64url(buf) {
-  const bytes = new Uint8Array(buf);
-  let bin = "";
-  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+/* ---------- base64url ---------- */
+function b64uToBytes(s: string): Uint8Array {
+  const t = s.replace(/-/g, "+").replace(/_/g, "/");
+  const pad = t.length % 4 ? "=".repeat(4 - (t.length % 4)) : "";
+  const bin = atob(t + pad);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
 }
 
-/* COSE key → CryptoKey */
-async function coseToPublicKey(cose, alg) {
-  const map = { 7: -7, 257: -257 };
-  const algNum = map[alg] ?? -7;
+function bytesToB64u(buf: ArrayBuffer | Uint8Array): string {
+  const b = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+  let s = "";
+  for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
 
-  // 簡化：只支援 EC2 (P-256) 與 RS256
-  if (algNum === -7) {
-    // COSE EC2: 1=kty(2), 3=alg(3), -1=crv(1), -2=x(32), -3=y(32)
+async function sha256(data: BufferSource): Promise<Uint8Array> {
+  return new Uint8Array(await crypto.subtle.digest("SHA-256", data));
+}
+
+/* ---------- CBOR 解析（只支援 COSE key 需要的子集） ---------- */
+function cborDecode(bytes: Uint8Array): any {
+  let off = 0;
+  function readLen(ai: number): number {
+    if (ai < 24) return ai;
+    if (ai === 24) return bytes[off++];
+    if (ai === 25) {
+      const v = (bytes[off] << 8) | bytes[off + 1];
+      off += 2;
+      return v;
+    }
+    if (ai === 26) {
+      const v = (bytes[off] << 24) | (bytes[off + 1] << 16) | (bytes[off + 2] << 8) | bytes[off + 3];
+      off += 4;
+      return v >>> 0;
+    }
+    throw new Error("cbor_len_unsupported");
+  }
+  function read(): any {
+    const ib = bytes[off++];
+    const major = ib >> 5;
+    const ai = ib & 0x1f;
+    switch (major) {
+      case 0: return readLen(ai);                       // unsigned
+      case 1: return -1 - readLen(ai);                  // negative
+      case 2: {                                          // byte string
+        const n = readLen(ai);
+        const v = bytes.slice(off, off + n);
+        off += n;
+        return v;
+      }
+      case 3: {                                          // text string
+        const n = readLen(ai);
+        const v = new TextDecoder().decode(bytes.slice(off, off + n));
+        off += n;
+        return v;
+      }
+      case 5: {                                          // map
+        const n = readLen(ai);
+        const m = new Map<any, any>();
+        for (let i = 0; i < n; i++) {
+          const k = read();
+          m.set(k, read());
+        }
+        return m;
+      }
+      case 6: readLen(ai); return read();                // tag → 略過
+      default: throw new Error("cbor_major_unsupported:" + major);
+    }
+  }
+  const val = read();
+  return val;
+}
+
+/* ---------- COSE → CryptoKey ---------- */
+async function coseToKey(cose: Map<number, any>, alg: number): Promise<CryptoKey> {
+  // alg: -7 = ES256, -257 = RS256
+  if (alg === -7) {
+    const crv = cose.get(-1);
     const x = cose.get(-2);
     const y = cose.get(-3);
-    if (!x || !y) throw new Error("bad_cose_ec2");
-    const keyBytes = new Uint8Array(65);
-    keyBytes[0] = 0x04;
-    keyBytes.set(x, 1);
-    keyBytes.set(y, 33);
+    if (!(x instanceof Uint8Array) || !(y instanceof Uint8Array)) throw new Error("bad_cose_ec2");
+    if (crv !== 1) throw new Error("unsupported_curve:" + crv); // 1 = P-256
     return crypto.subtle.importKey(
-      "spki",
-      new Uint8Array([0x30, 0x59, 0x30, 0x13, 0x06, 0x07, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x02, 0x01, 0x06, 0x08, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x01, 0x07, 0x03, 0x42, 0x00, ...keyBytes]),
+      "jwk",
+      {
+        kty: "EC",
+        crv: "P-256",
+        x: bytesToB64u(x),
+        y: bytesToB64u(y),
+        ext: true,
+      },
       { name: "ECDSA", namedCurve: "P-256" },
       false,
-      ["verify"]
+      ["verify"],
     );
   }
-
-  if (algNum === -257) {
-    // COSE RSA: 1=kty(3), 3=alg(-257), -1=n, -2=e
+  if (alg === -257) {
     const n = cose.get(-1);
     const e = cose.get(-2);
-    if (!n || !e) throw new Error("bad_cose_rsa");
-    const jwk = {
-      kty: "RSA",
-      n: bufferToBase64url(n),
-      e: bufferToBase64url(e),
-      alg: "RS256",
-    };
-    return crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+    if (!(n instanceof Uint8Array) || !(e instanceof Uint8Array)) throw new Error("bad_cose_rsa");
+    return crypto.subtle.importKey(
+      "jwk",
+      { kty: "RSA", n: bytesToB64u(n), e: bytesToB64u(e), alg: "RS256", ext: true },
+      { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+      false,
+      ["verify"],
+    );
   }
-
-  throw new Error("unsupported_alg");
+  throw new Error("unsupported_alg:" + alg);
 }
 
-function parseAuthenticatorData(buf) {
-  const dv = new DataView(buf);
-  if (dv.byteLength < 37) throw new Error("authenticator_data_too_short");
-  const rpIdHash = new Uint8Array(buf, 0, 32);
-  const flags = dv.getUint8(32);
-  const counter = dv.getUint32(33, false);
-  const userVerified = !!(flags & 0x04);
-  const attestedCredentialData = !!(flags & 0x40);
-  return { rpIdHash, flags, counter, userVerified, attestedCredentialData };
-}
-
-async function sha256(buf) {
-  return new Uint8Array(await crypto.subtle.digest("SHA-256", buf));
-}
-
-/* ---------- 驗證 clientDataJSON ---------- */
-async function verifyClientData(clientDataJSON, expectedType, rpId, expectedChallenge) {
-  const text = new TextDecoder().decode(clientDataJSON);
-  let data;
-  try {
-    data = JSON.parse(text);
-  } catch {
-    throw new Error("client_data_invalid_json");
-  }
-  if (data.type !== expectedType) throw new Error("client_data_type_mismatch");
-  if (data.challenge !== expectedChallenge) throw new Error("challenge_mismatch");
-
-  const origin = data.origin;
-  const allowedOrigins = (Deno.env.get("WEBAUTHN_ORIGINS") || "")
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-  if (allowedOrigins.length && !allowedOrigins.includes(origin)) {
-    throw new Error("origin_not_allowed");
-  }
-
-  // clientDataJSON 的 hash 必須等於 authenticatorData 前 32 bytes
-  const clientHash = await sha256(clientDataJSON);
-  return { data, clientHash };
-}
-
-/* ---------- Supabase 操作 ---------- */
+/* ---------- 管理員 client ---------- */
 async function adminClient() {
   const url = Deno.env.get("SUPABASE_URL");
   const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !key) throw new Error("service_role_not_configured");
-  const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2.45.0");
+  const { createClient } = await import("npm:@supabase/supabase-js@2.45.4");
   return createClient(url, key, { auth: { persistSession: false } });
 }
 
-function json(res, status, body) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json" },
-  });
-}
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.method !== "POST") return json(405, { error: "method_not_allowed" });
 
-serve(async (req) => {
-  if (req.method !== "POST") return json(res, 405, { error: "method_not_allowed" });
-
-  let body;
+  const route = new URL(req.url).pathname.replace(/^\/passkey\/?/, "").replace(/\/+$/, "");
+  let body: any;
   try {
     body = await req.json();
   } catch {
-    return json(res, 400, { error: "invalid_json" });
+    return json(400, { error: "invalid_json" });
   }
 
-  const action = body && body.action;
-  const db = await adminClient();
   const rpId = Deno.env.get("WEBAUTHN_RP_ID") || "localhost";
+  const rpName = Deno.env.get("WEBAUTHN_RP_NAME") || "BAILAN ID";
 
-  /* ============ 1) 產生 challenge ============ */
-  if (action === "challenge") {
-    const challengeBytes = crypto.getRandomValues(new Uint8Array(32));
-    const challenge = bufferToBase64url(challengeBytes);
+  let db: any;
+  try {
+    db = await adminClient();
+  } catch (e) {
+    return json(500, { error: String((e as Error).message || e) });
+  }
 
-    const email = body.email || null;
-    let allowCredentials = [];
-
-    if (email) {
-      const { data: profiles } = await db
-        .from("profiles")
-        .select("id")
-        .eq("email", email)
-        .maybeSingle();
-      if (profiles && profiles.id) {
-        const { data: keys } = await db
-          .from("passkeys")
-          .select("credential_id")
-          .eq("user_id", profiles.id);
-        allowCredentials = (keys || []).map((k) => ({ id: k.credential_id }));
-      }
-    } else {
-      // 沒有指定 email → 讓認證器列出所有可用的 resident key
-      const { data: keys } = await db.from("passkeys").select("credential_id").limit(50);
-      allowCredentials = (keys || []).map((k) => ({ id: k.credential_id }));
+  /* ================= 註冊：challenge ================= */
+  if (route === "register/challenge") {
+    // 必須是已登入使用者才能註冊 passkey
+    const authHeader = req.headers.get("Authorization") || "";
+    let userId: string | null = null;
+    if (authHeader.startsWith("Bearer ")) {
+      const r = await fetch(`${Deno.env.get("SUPABASE_URL")}/auth/v1/user`, {
+        headers: { Authorization: authHeader, apikey: Deno.env.get("SUPABASE_ANON_KEY") || "" },
+      });
+      if (r.ok) userId = (await r.json())?.id ?? null;
     }
+    if (!userId) return json(401, { error: "login_required" });
 
-    // challenge 存到 KV / DB 供後續 verify 比對（此處用 passkey_challenges 表）
+    const challenge = bytesToB64u(crypto.getRandomValues(new Uint8Array(32)));
     const { error } = await db.from("passkey_challenges").insert({
       challenge,
-      email,
-      expires_at: new Date(Date.now() + 120000).toISOString(),
+      email: null,
+      expires_at: new Date(Date.now() + 120_000).toISOString(),
     });
-    if (error) {
-      console.error("challenge store failed:", error);
-      return json(res, 500, { error: "challenge_store_failed" });
-    }
+    if (error) return json(500, { error: "challenge_store_failed" });
 
-    return json(res, 200, { challenge, rpId, allowCredentials });
+    return json(200, {
+      challenge,
+      rp: { id: rpId, name: rpName },
+      user: { id: userId, name: body?.email || userId },
+      pubKeyCredParams: [
+        { type: "public-key", alg: -7 },
+        { type: "public-key", alg: -257 },
+      ],
+      authenticatorSelection: { residentKey: "preferred", userVerification: "preferred" },
+      timeout: 60_000,
+      attestation: "none",
+    });
   }
 
-  /* ============ 2) 驗證簽章 ============ */
-  if (action === "verify") {
-    const { id: credentialId, rawId, response } = body;
-    if (!credentialId || !response) return json(res, 400, { error: "missing_fields" });
+  /* ================= 註冊：verify ================= */
+  if (route === "register/verify") {
+    const authHeader = req.headers.get("Authorization") || "";
+    let userId: string | null = null;
+    if (authHeader.startsWith("Bearer ")) {
+      const r = await fetch(`${Deno.env.get("SUPABASE_URL")}/auth/v1/user`, {
+        headers: { Authorization: authHeader, apikey: Deno.env.get("SUPABASE_ANON_KEY") || "" },
+      });
+      if (r.ok) userId = (await r.json())?.id ?? null;
+    }
+    if (!userId) return json(401, { error: "login_required" });
 
-    const credId = rawId || credentialId;
+    const b = body || {};
+    const r = b.response || {};
+    const credentialId = b.credentialId || b.rawId || b.id;
+    const clientDataJSON = b.clientDataJSON || r.clientDataJSON;
+    const attestationObject = b.attestationObject || r.attestationObject;
+    const name = b.name;
+    if (!credentialId || !clientDataJSON || !attestationObject) {
+      return json(400, { error: "missing_fields" });
+    }
 
-    // 取出 challenge（一次性）
-    const { data: stored } = await db
+    // 解析 attestationObject → authData
+    let attestation: any;
+    try {
+      attestation = cborDecode(b64uToBytes(attestationObject));
+    } catch {
+      return json(400, { error: "bad_attestation" });
+    }
+    const authData = attestation.get("authData");
+    if (!(authData instanceof Uint8Array) || authData.length < 55) {
+      return json(400, { error: "bad_auth_data" });
+    }
+
+    // 驗證 challenge
+    let cd: any;
+    try {
+      cd = JSON.parse(new TextDecoder().decode(b64uToBytes(clientDataJSON)));
+    } catch {
+      return json(400, { error: "bad_client_data" });
+    }
+    if (cd.type !== "webauthn.create") return json(400, { error: "wrong_type" });
+
+    const { data: row } = await db
       .from("passkey_challenges")
       .select("*")
-      .eq("challenge", body.challenge || "")
+      .eq("challenge", cd.challenge || "")
       .maybeSingle();
+    if (!row) return json(400, { error: "no_challenge" });
+    if (new Date(row.expires_at).getTime() < Date.now()) return json(400, { error: "challenge_expired" });
+    await db.from("passkey_challenges").delete().eq("id", row.id);
 
-    // 若前端沒回傳 challenge，改用最新一筆未過期的
-    let challengeRow = stored;
-    if (!challengeRow) {
-      const { data: recent } = await db
-        .from("passkey_challenges")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(1);
-      challengeRow = (recent || [])[0];
-    }
-    if (!challengeRow) return json(res, 400, { error: "no_challenge" });
-    if (new Date(challengeRow.expires_at).getTime() < Date.now()) {
-      return json(res, 400, { error: "challenge_expired" });
-    }
-
-    // 驗證用過即刪（一次性）
-    await db.from("passkey_challenges").delete().eq("challenge", challengeRow.challenge);
-
-    // 找 credential
-    const { data: cred } = await db
-      .from("passkeys")
-      .select("*")
-      .eq("credential_id", credId)
-      .maybeSingle();
-    if (!cred) return json(res, 401, { error: "unknown_credential" });
-
-    const clientDataJSON = new Uint8Array(base64urlToBuffer(response.clientDataJSON));
-    const authenticatorData = new Uint8Array(base64urlToBuffer(response.authenticatorData));
-    const signature = new Uint8Array(base64urlToBuffer(response.signature));
-
-    let clientHash;
-    try {
-      const v = await verifyClientData(clientDataJSON, "webauthn.get", rpId, challengeRow.challenge);
-      clientHash = v.clientHash;
-    } catch (e) {
-      return json(res, 401, { error: String(e.message || e) });
+    const allowedOrigins = (Deno.env.get("WEBAUTHN_ORIGINS") || "")
+      .split(",").map((s) => s.trim()).filter(Boolean);
+    if (allowedOrigins.length && !allowedOrigins.includes(cd.origin)) {
+      return json(400, { error: "origin_not_allowed" });
     }
 
     // rpIdHash 檢查
-    const expectedRpHash = await sha256(new TextEncoder().encode(rpId));
-    const ad = parseAuthenticatorData(authenticatorData);
-    if (!crypto.getRandomValues) return json(res, 500, { error: "no_crypto" });
-    const rpMatch =
-      ad.rpIdHash.length === expectedRpHash.length &&
-      ad.rpIdHash.every((b, i) => b === expectedRpHash[i]);
-    if (!rpMatch) return json(res, 401, { error: "rp_id_mismatch" });
+    const expectRp = await sha256(new TextEncoder().encode(rpId));
+    const gotRp = authData.slice(0, 32);
+    if (!expectRp.every((b, i) => b === gotRp[i])) return json(400, { error: "rp_id_mismatch" });
 
-    // counter 檢查（防 clone）
-    if (cred.counter && ad.counter && ad.counter <= cred.counter) {
-      return json(res, 401, { error: "counter_regression" });
-    }
+    // 取出 credentialPublicKey（authData 尾部）
+    const flags = authData[32];
+    if (!(flags & 0x40)) return json(400, { error: "no_attested_credential" });
+    const counter = new DataView(authData.buffer, authData.byteOffset + 33, 4).getUint32(0, false);
+    // aaguid(16) + credIdLen(2) + credId
+    let p = 37 + 16;
+    const credIdLen = (authData[p] << 8) | authData[p + 1];
+    p += 2;
+    const credIdBytes = authData.slice(p, p + credIdLen);
+    p += credIdLen;
+    const coseKeyBytes = authData.slice(p);
 
-    // 驗簽
+    let cose: Map<number, any>;
     try {
-      const cose = await parseCose(cred.public_key, cred.alg || -7);
-      const key = await coseToPublicKey(cose, cred.alg || -7);
-      const signed = new Uint8Array(clientHash.length + authenticatorData.length + signature.length ? 0 : 0);
-      const signedBytes = new Uint8Array([...clientHash, ...authenticatorData, ...signature.slice(0, 0)]);
-      const sigOnly = new Uint8Array(authenticatorData.length + signature.length);
-      sigOnly.set(authenticatorData, 0);
-      sigOnly.set(signature, authenticatorData.length);
-      // WebAuthn 簽章格式為 authenticatorData || signature（ES256 是 DER）
-      const algNum = cred.alg || -7;
-      const verifyAlg = algNum === -7 ? { name: "ECDSA", hash: "SHA-256" } : { name: "RSASSA-PKCS1-v1_5" };
-      const ok = await crypto.subtle.verify(verifyAlg, key, signature, sigOnly);
-      if (!ok) return json(res, 401, { error: "invalid_signature" });
+      cose = cborDecode(coseKeyBytes);
+    } catch {
+      return json(400, { error: "bad_cose_key" });
+    }
+    const alg = Number(cose.get(3) ?? -7);
+
+    // 確認公鑰可用（能匯入即代表格式正確）
+    try {
+      await coseToKey(cose, alg);
     } catch (e) {
-      return json(res, 401, { error: "verify_failed:" + String(e.message || e) });
+      return json(400, { error: "key_import_failed:" + String((e as Error).message || e) });
     }
 
-    // 更新 counter 與最後使用時間
-    await db
-      .from("passkeys")
-      .update({ counter: ad.counter, last_used_at: new Date().toISOString() })
-      .eq("id", cred.id);
+    const credentialIdB64u = bytesToB64u(credIdBytes);
+    const { error: insErr } = await db.from("passkeys").upsert(
+      {
+        user_id: userId,
+        credential_id: credentialIdB64u,
+        public_key: "\\x" + Array.from(coseKeyBytes).map((b) => b.toString(16).padStart(2, "0")).join(""),
+        counter,
+        device_name: (name || "Passkey").slice(0, 60),
+        alg,
+      },
+      { onConflict: "credential_id" },
+    );
+    if (insErr) {
+      return json(500, { error: "store_failed", detail: insErr.message });
+    }
 
-    // 記錄登入事件
     await db.from("login_events").insert({
-      user_id: cred.user_id,
-      method: "passkey",
+      user_id: userId,
+      method: "passkey_register",
       success: true,
       user_agent: req.headers.get("user-agent") || null,
     });
 
-    // 簽發 Supabase session（用 admin API 產生連結或直接以 admin 登入）
-    // 正式做法：Edge Function 以 service_role 呼叫 generateLink → 使用者以 magic link 登入
-    const { data: userData } = await db.auth.admin.getUserById(cred.user_id);
+    return json(200, { ok: true, credentialId: credentialIdB64u, alg });
+  }
 
-    return json(res, 200, {
+  /* ================= 登入：challenge ================= */
+  if (route === "login/challenge") {
+    const challenge = bytesToB64u(crypto.getRandomValues(new Uint8Array(32)));
+    const email = body?.email || null;
+    let allowCredentials: { id: string; type: string; transports?: string[] }[] = [];
+
+    if (email) {
+      const { data: prof } = await db.from("profiles").select("id").eq("email", email).maybeSingle();
+      if (prof?.id) {
+        const { data: keys } = await db
+          .from("passkeys").select("credential_id, transports").eq("user_id", prof.id);
+        allowCredentials = (keys || []).map((k: any) => ({
+          id: k.credential_id,
+          type: "public-key",
+          transports: k.transports || undefined,
+        }));
+      }
+    }
+
+    const { error } = await db.from("passkey_challenges").insert({
+      challenge,
+      email,
+      expires_at: new Date(Date.now() + 120_000).toISOString(),
+    });
+    if (error) return json(500, { error: "challenge_store_failed" });
+
+    return json(200, { challenge, rpId, allowCredentials, timeout: 60_000 });
+  }
+
+  /* ================= 登入：verify ================= */
+  if (route === "login/verify") {
+    const { id, rawId, response } = body || {};
+    if (!response?.clientDataJSON || !response?.authenticatorData || !response?.signature) {
+      return json(400, { error: "missing_fields" });
+    }
+    const credId = rawId || id;
+    if (!credId) return json(400, { error: "missing_credential_id" });
+
+    let cd: any;
+    try {
+      cd = JSON.parse(new TextDecoder().decode(b64uToBytes(response.clientDataJSON)));
+    } catch {
+      return json(400, { error: "bad_client_data" });
+    }
+    if (cd.type !== "webauthn.get") return json(400, { error: "wrong_type" });
+
+    // 一次性 challenge 檢查
+    const { data: row } = await db
+      .from("passkey_challenges").select("*").eq("challenge", cd.challenge || "").maybeSingle();
+    if (!row) return json(400, { error: "no_challenge" });
+    if (new Date(row.expires_at).getTime() < Date.now()) return json(400, { error: "challenge_expired" });
+    await db.from("passkey_challenges").delete().eq("id", row.id);
+
+    const allowedOrigins = (Deno.env.get("WEBAUTHN_ORIGINS") || "")
+      .split(",").map((s) => s.trim()).filter(Boolean);
+    if (allowedOrigins.length && !allowedOrigins.includes(cd.origin)) {
+      return json(401, { error: "origin_not_allowed" });
+    }
+
+    const { data: cred } = await db
+      .from("passkeys").select("*").eq("credential_id", credId).maybeSingle();
+    if (!cred) return json(401, { error: "unknown_credential" });
+
+    const authData = b64uToBytes(response.authenticatorData);
+    const signature = b64uToBytes(response.signature);
+
+    // rpIdHash
+    const expectRp = await sha256(new TextEncoder().encode(rpId));
+    const gotRp = authData.slice(0, 32);
+    if (!expectRp.every((b, i) => b === gotRp[i])) return json(401, { error: "rp_id_mismatch" });
+
+    const adCounter = new DataView(authData.buffer, authData.byteOffset + 33, 4).getUint32(0, false);
+
+    // counter 防 clone（0 表示認證器不支援計數，跳過）
+    if (adCounter !== 0 && cred.counter && adCounter <= Number(cred.counter)) {
+      return json(401, { error: "counter_regression" });
+    }
+
+    // 驗簽：signed = authenticatorData || SHA256(clientDataJSON)
+    const clientHash = await sha256(b64uToBytes(response.clientDataJSON));
+    const signed = new Uint8Array(authData.length + clientHash.length);
+    signed.set(authData, 0);
+    signed.set(clientHash, authData.length);
+
+    const alg = Number(cred.alg ?? -7);
+    let key: CryptoKey;
+    try {
+      const raw = cred.public_key;
+      let keyBytes: Uint8Array;
+      if (typeof raw === "string") {
+        // PostgREST 對 bytea 回傳 "\\x<hex>"
+        if (raw.startsWith("\\x")) {
+          const hex = raw.slice(2);
+          keyBytes = new Uint8Array(hex.length / 2);
+          for (let i = 0; i < keyBytes.length; i++) {
+            keyBytes[i] = parseInt(hex.substr(i * 2, 2), 16);
+          }
+        } else {
+          keyBytes = Uint8Array.from(atob(raw), (c) => c.charCodeAt(0));
+        }
+      } else if (Array.isArray(raw)) {
+        keyBytes = Uint8Array.from(raw);
+      } else if (raw && typeof raw === "object" && typeof (raw as any).length === "number") {
+        keyBytes = Uint8Array.from(raw as any);
+      } else if (raw instanceof Uint8Array) {
+        keyBytes = raw;
+      } else {
+        keyBytes = new Uint8Array(raw);
+      }
+      key = await coseToKey(cborDecode(keyBytes), alg);
+    } catch (e) {
+      return json(500, { error: "key_load_failed:" + String((e as Error).message || e) });
+    }
+
+    const verifyAlg: any = alg === -7
+      ? { name: "ECDSA", hash: "SHA-256" }
+      : { name: "RSASSA-PKCS1-v1_5" };
+
+    let ok = false;
+    try {
+      ok = await crypto.subtle.verify(verifyAlg, key, signature, signed);
+    } catch (e) {
+      return json(401, { error: "verify_error:" + String((e as Error).message || e) });
+    }
+    if (!ok) {
+      await db.from("login_events").insert({
+        user_id: cred.user_id, method: "passkey", success: false,
+        user_agent: req.headers.get("user-agent") || null,
+      });
+      return json(401, { error: "invalid_signature" });
+    }
+
+    await db.from("passkeys")
+      .update({ counter: adCounter, last_used_at: new Date().toISOString() })
+      .eq("id", cred.id);
+
+    await db.from("login_events").insert({
+      user_id: cred.user_id, method: "passkey", success: true,
+      user_agent: req.headers.get("user-agent") || null,
+    });
+
+    // 核發 session：用 admin generateLink 產生一次性 magic link token_hash
+    const { data: userData } = await db.auth.admin.getUserById(cred.user_id);
+    const email = userData?.user?.email || null;
+    let tokenHash: string | null = null;
+    if (email) {
+      const { data: link } = await db.auth.admin.generateLink({ type: "magiclink", email });
+      tokenHash = link?.properties?.hashed_token ?? null;
+    }
+
+    return json(200, {
       ok: true,
       user_id: cred.user_id,
-      email: userData?.user?.email || null,
-      // 註：實際 session 簽發請依你的需求選擇：
-      //  方式 A：回傳 sign_in_with_password 不可行（沒有密碼）
-      //  方式 B：後端建立 session 並回傳（下方示範）
-      //  方式 C：回傳一次性 link，讓前端以 magic-link 登入
-      session: null,
+      email,
+      token_hash: tokenHash,
+      note: "前端請用 supabase.auth.verifyOtp({ token_hash, type: 'magiclink' }) 完成登入",
     });
   }
 
-  return json(res, 400, { error: "unknown_action" });
+  return json(404, { error: "unknown_route", route });
 });
-
-/* ---------- 解析 COSE 公鑰 ---------- */
-async function parseCose(publicKeyBytes, alg) {
-  const bytes = new Uint8Array(publicKeyBytes);
-  const map = new Map();
-  let offset = 0;
-  if (bytes.length < 2) throw new Error("cose_too_short");
-  // CBOR map
-  const count = bytes[offset++];
-  for (let i = 0; i < count; i++) {
-    const key = readCborInt(bytes, offset);
-    offset = key.offset;
-    const val = readCborBytes(bytes, offset);
-    offset = val.offset;
-    map.set(key.value, val.value);
-  }
-  return map;
-}
-
-function readCborInt(bytes, offset) {
-  const b = bytes[offset];
-  if (b < 24) return { value: b, offset: offset + 1 };
-  if (b === 24) return { value: bytes[offset + 1], offset: offset + 2 };
-  if (b === 25) {
-    const v = (bytes[offset + 1] << 8) | bytes[offset + 2];
-    return { value: v, offset: offset + 3 };
-  }
-  throw new Error("cose_unsupported_int");
-}
-
-function readCborBytes(bytes, offset) {
-  const b = bytes[offset];
-  if (b === 24) {
-    const len = bytes[offset + 1];
-    return { value: bytes.slice(offset + 2, offset + 2 + len), offset: offset + 2 + len };
-  }
-  if (b === 25) {
-    const len = (bytes[offset + 1] << 8) | bytes[offset + 2];
-    return { value: bytes.slice(offset + 3, offset + 3 + len), offset: offset + 3 + len };
-  }
-  if (b < 24) {
-    return { value: bytes.slice(offset + 1, offset + 1 + b), offset: offset + 1 + b };
-  }
-  throw new Error("cose_unsupported_bytes");
-}
