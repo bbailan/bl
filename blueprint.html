@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#05070c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BAILAN 藍圖">
+<meta name="description" content="BAILAN 品牌與技術發展藍圖：品牌定位、BAILAN ID SSO 技術架構、三階段落地規劃、產品矩陣、使用條款草案。">
+<title>BAILAN 品牌與技術發展藍圖 · v1.0</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./assets/style.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="./index.html" aria-label="BAILAN 擺爛科技 首頁">
+      <img class="logo-img" src="./assets/logo-wide.png" alt="Bailan 擺爛科技">
+    </a>
+    <nav class="nav-links" aria-label="主選單">
+      <a href="./index.html">首頁</a>
+      <a href="#position">品牌定位</a>
+      <a href="#sso">SSO 架構</a>
+      <a href="#plan">落地規劃</a>
+      <a href="#terms">使用條款</a>
+    </nav>
+    <a class="nav-cta" href="./id/">登入</a>
+    <button class="burger" id="burger" aria-label="開啟選單" aria-expanded="false" aria-controls="drawer">
+      <span></span>
+    </button>
+  </div>
+</header>
+
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="選單">
+  <button class="drawer-close" id="drawerClose" aria-label="關閉選單">✕</button>
+  <a href="./index.html">首頁</a>
+  <a href="#position">一、品牌定位</a>
+  <a href="#sso">二、SSO 架構</a>
+  <a href="#plan">三、落地規劃</a>
+  <a href="#matrix">四、產品矩陣</a>
+  <a href="#terms">五、使用條款</a>
+  <a href="./id/" style="color:#a9c0ff;font-weight:800;">→ 登入 BAILAN ID</a>
+</div>
+
+<main>
+  <section class="hero" style="padding-bottom:20px;">
+    <div class="wrap">
+      <span class="badge"><span class="dot"></span>CONFIDENTIAL · 內部策略文件 v1.0</span>
+      <h1>BAILAN 品牌與<br><span class="grad">技術發展藍圖</span></h1>
+      <p class="lede">
+        本文件定義擺爛科技的集團品牌架構、中央帳號系統（BAILAN ID）技術藍圖，
+        以及從單一官網走向集團化營運的三階段路線。文件同時作為對外招商與對內執行的共同語言。
+      </p>
+      <div class="pill-row">
+        <span class="pill">品牌策略</span>
+        <span class="pill">SSO / OIDC</span>
+        <span class="pill">產品矩陣</span>
+        <span class="pill">三階段路線</span>
+        <span class="pill">條款草案</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 一、品牌定位 ========== -->
+  <section id="position">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-eyebrow">01 · Positioning</div>
+        <h2>品牌定位與生態系概述</h2>
+        <p class="sec-desc">
+          BAILAN 是一個科技集團品牌，而非單一網路商店。它的價值不在「賣了什麼」，
+          而在「使用者願不願意把數位生活的一部分交給它」。
+        </p>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>一句話定位</h3>
+          <p>
+            <strong style="color:#cfe0ff">「一個品牌，旗下多種數位產品，一個帳號通行所有服務。」</strong><br><br>
+            對外，我們是「讓人可以理直氣壯擺爛的科技品牌」；
+            對內，我們是一個以身份系統為核心的產品孵化平台。
+          </p>
+        </div>
+        <div class="card">
+          <h3>四個層級不要混用</h3>
+          <p>
+            <strong>公司</strong>＝法律主體，負責合約、收款、僱傭。<br>
+            <strong>集團</strong>＝管理多個事業或子公司。<br>
+            <strong>品牌</strong>＝讓消費者認識的那張臉。<br>
+            <strong>帳號系統</strong>＝讓所有產品共用會員身份的管線。<br><br>
+            這四層的邊界一旦模糊，對外溝通與對內治理都會失控。
+          </p>
+        </div>
+      </div>
+
+      <div class="table-wrap" style="margin-top:16px;">
+        <table>
+          <thead><tr><th>層級</th><th>名稱</th><th>職責</th><th>對外可見性</th></tr></thead>
+          <tbody>
+            <tr><td><strong>集團</strong></td><td>BAILAN TECHNOLOGY GROUP</td><td>資源配置、品牌治理、跨事業協同</td><td>中（企業合作、投資人）</td></tr>
+            <tr><td><strong>公司</strong></td><td>（依地區設立）</td><td>法律責任、稅務、僱傭、收款</td><td>低（合約、發票）</td></tr>
+            <tr><td><strong>品牌</strong></td><td>BAILAN 擺爛</td><td>消費者認知、行銷溝通</td><td>高</td></tr>
+            <tr><td><strong>身份</strong></td><td>BAILAN ID</td><td>註冊、登入、權限、資料歸屬</td><td>高（所有產品入口）</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <h3>品牌承諾（對使用者的三句話）</h3>
+        <p>
+          1. <strong>註冊一次就夠。</strong>不需要為每個服務再填一次資料。<br>
+          2. <strong>你的資料是你的。</strong>可隨時匯出、可隨時刪除，不留暗門。<br>
+          3. <strong>登入不該是懲罰。</strong>能用 Face ID 就不打密碼，能自動填就不手動填。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 二、SSO 架構 ========== -->
+  <section id="sso">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-eyebrow">02 · Architecture</div>
+        <h2>BAILAN ID（SSO）技術架構</h2>
+        <p class="sec-desc">同一件事，用兩種語言說：給決策者的白話版，給工程師的專業版。</p>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-icon">🗣️</div>
+          <h3>白話版：像一棟大樓的門禁卡</h3>
+          <p>
+            BAILAN ID 就是這棟大樓的門禁卡。你在一樓櫃檯辦一次卡（註冊），
+            之後去 5 樓雲端、8 樓知識庫、12 樓商城，刷卡就能進——
+            不用每層樓重新填一次姓名電話。<br><br>
+            每層樓的門禁規則可以不同（有些樓層要付費會員才能進），
+            但「你是誰」這件事，永遠只有櫃檯那一份名單說了算。
+          </p>
+        </div>
+        <div class="card">
+          <div class="card-icon">⚙️</div>
+          <h3>專業版：三層架構</h3>
+          <p>
+            <strong>Identity Provider（IdP）</strong>：BAILAN ID 本身，負責認證與核發 token。<br>
+            <strong>Relying Party（RP）</strong>：各子產品，信任 IdP 的 token。<br>
+            <strong>Protocol</strong>：OAuth 2.0 授權 + OpenID Connect 身份層。<br><br>
+            授權碼流程（Authorization Code + PKCE），ID Token 用 JWT（RS256），
+            Access Token 短效（1 小時），Refresh Token 旋轉發放。
+          </p>
+        </div>
+      </div>
+
+      <div class="tree" style="margin-top:16px;">
+<span class="dim">使用者瀏覽器</span>
+      │
+      ├── ① 存取 <b>BAILAN CLOUD</b>（RP）
+      │        │ 無 session → 導向 BAILAN ID
+      │        ▼
+      ├── ② <b>BAILAN ID</b>（IdP）  <span class="dim">/authorize?client_id=cloud&scope=openid profile email</span>
+      │        ├── 機器人驗證（Turnstile）
+      │        ├── 身份驗證（密碼 / Passkey / OIDC 第三方）
+      │        └── 核發 <span class="dim">code</span>（一次性、60 秒）
+      │        ▼
+      ├── ③ RP 後端  <span class="dim">POST /token  code + code_verifier</span>
+      │        └── 取得 <span class="dim">id_token (JWT) + access_token + refresh_token</span>
+      │        ▼
+      ├── ④ RP 驗證簽章 / iss / aud / exp / nonce
+      │        └── 建立本地 session（HttpOnly Cookie）
+      │        ▼
+      └── ⑤ <b>BAILAN ID</b> 中央會員資料庫  <span class="dim">PostgreSQL + RLS</span>
+               ├── profiles（身份）
+               ├── passkeys（公鑰）
+               └── sessions（裝置）
+      </div>
+
+      <h3 style="margin:26px 0 12px;font-size:17px;">資料表設計（第一階段最小集）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>資料表</th><th>用途</th><th>關鍵欄位</th><th>權限策略</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>auth.users</strong></td><td>認證核心（由 Auth 服務託管）</td>
+              <td>id, email, encrypted_password</td><td>不直接對外開放</td>
+            </tr>
+            <tr>
+              <td><strong>profiles</strong></td><td>會員公開資料</td>
+              <td>id(=auth.uid), display_name, avatar_url, member_no, tier, services(jsonb)</td>
+              <td>RLS：僅本人可讀寫</td>
+            </tr>
+            <tr>
+              <td><strong>passkeys</strong></td><td>WebAuthn 憑證（若自建）</td>
+              <td>id, user_id, credential_id, public_key, sign_count, transports</td>
+              <td>RLS：僅本人可讀；寫入僅限後端</td>
+            </tr>
+            <tr>
+              <td><strong>login_events</strong></td><td>登入紀錄（安全稽核）</td>
+              <td>id, user_id, method, ip_hash, ua, created_at</td>
+              <td>RLS：僅本人可讀</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid grid-2" style="margin-top:16px;">
+        <div class="card">
+          <h3>為什麼不自己寫登入系統</h3>
+          <p>
+            密碼雜湊、Session 管理、Token 旋轉、Rate Limit、防暴力破解、WebAuthn 簽章驗證——
+            這些都是「做對了沒人感謝，做錯了上新聞」的工作。
+            使用成熟 Auth 服務（Supabase Auth / Auth0 / Clerk）可以把時間留給產品本身。
+          </p>
+        </div>
+        <div class="card">
+          <h3>三個不可妥協的安全基線</h3>
+          <p>
+            <strong>① 每張表都開 RLS。</strong>沒開 RLS 的表等於公開資料表。<br>
+            <strong>② 前端只放 publishable key。</strong>service_role key 永不進瀏覽器。<br>
+            <strong>③ 機器人驗證必須後端驗證。</strong>前端 token 只是門票，不是通行證。
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 三、落地規劃 ========== -->
+  <section id="plan">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-eyebrow">03 · Execution</div>
+        <h2>三階段落地執行規劃</h2>
+        <p class="sec-desc">每個階段都要有「可驗收的產出」，不是「有在進行」。</p>
+      </div>
+
+      <div class="timeline">
+        <div class="tl-item done">
+          <div class="tl-phase">PHASE 1 · 0–6 個月 · 現在</div>
+          <h4>建立 BAILAN 品牌、官網、會員系統</h4>
+          <p>核心命題：證明「一個帳號真的能登入」。</p>
+          <ul class="tl-list">
+            <li><strong>品牌</strong>：名稱、識別、語氣、官網上線</li>
+            <li><strong>BAILAN ID</strong>：註冊、Email 驗證、登入、登出、忘記密碼</li>
+            <li><strong>安全</strong>：Turnstile 機器人驗證、Passkey 註冊與登入、RLS</li>
+            <li><strong>會員中心</strong>：個人資料、頭像、會員編號、六條產品線開通狀態</li>
+            <li><strong>法務</strong>：使用條款、隱私政策、Cookie 說明</li>
+            <li><strong>驗收</strong>：手機直式／橫式滿版、加入主畫面 standalone、離線可讀快取</li>
+          </ul>
+        </div>
+        <div class="tl-item">
+          <div class="tl-phase">PHASE 2 · 6–18 個月</div>
+          <h4>推出 3–5 個獨立服務</h4>
+          <p>核心命題：證明「新服務接上 BAILAN ID 就能開門營業」。</p>
+          <ul class="tl-list">
+            <li><strong>選題順序</strong>：TOOLS（低門檻引流）→ CLOUD（高留存）→ KNOW（內容沉澱）→ STORE（變現）</li>
+            <li><strong>協議</strong>：導入 OIDC，子服務以標準方式取得身份，不共用密碼</li>
+            <li><strong>權限</strong>：建立 free / pro / team 三級，按產品獨立授權</li>
+            <li><strong>會員中心</strong>：一頁式 dashboard，看到所有已開通服務與額度</li>
+            <li><strong>驗收</strong>：任一新服務從「申請接入」到「上線」≤ 2 週</li>
+          </ul>
+        </div>
+        <div class="tl-item">
+          <div class="tl-phase">PHASE 3 · 18 個月以後</div>
+          <h4>成立正式公司、拓展產品線、集團化</h4>
+          <p>核心命題：證明「多個事業體可以共用一套身份與品牌」。 </p>
+          <ul class="tl-list">
+            <li><strong>公司化</strong>：設立公司、稅務、收款、僱傭合約</li>
+            <li><strong>BAILAN AI</strong>：上線並接入計費（按 token 或訂閱）</li>
+            <li><strong>子公司</strong>：獨立帳務、獨立品牌，但共用 BAILAN ID 身份</li>
+            <li><strong>企業版</strong>：SAML / SCIM、組織管理、審計日誌</li>
+            <li><strong>驗收</strong>：使用者可在一個帳號下管理多個事業體的訂閱</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="table-wrap" style="margin-top:16px;">
+        <table>
+          <thead><tr><th>階段</th><th>關鍵指標（KPI）</th><th>技術里程碑</th><th>風險</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Phase 1</strong></td><td>註冊轉換率 &gt; 40%、Passkey 採用率 &gt; 15%</td><td>BAILAN ID 上線、RLS 全表啟用</td><td>法務條款不完整、帳號無法復原</td></tr>
+            <tr><td><strong>Phase 2</strong></td><td>跨產品使用率 &gt; 30%、月留存 &gt; 25%</td><td>OIDC 接入、權限矩陣</td><td>各服務體驗不一致、資料模型反覆改</td></tr>
+            <tr><td><strong>Phase 3</strong></td><td>付費轉換率 &gt; 3%、企業客 &gt; 10 家</td><td>多租戶、審計、SAML</td><td>組織複雜度失控、成本結構失衡</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 四、產品矩陣 ========== -->
+  <section id="matrix">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-eyebrow">04 · Matrix</div>
+        <h2>產品矩陣架構圖</h2>
+        <p class="sec-desc">母品牌負責信任，子品牌負責功能。每一條產品線都必須能回答：「沒有 BAILAN ID，它還能運作嗎？」</p>
+      </div>
+
+      <div class="tree">
+<span class="root">BAILAN GROUP</span> <span class="dim">（集團母品牌 · 信任來源）</span>
+│
+├── <b>BAILAN ID</b> <span class="dim">統一會員 · 登入 · 身份</span>  ★ 核心
+│   ├── 註冊 / 登入 / 登出
+│   ├── Email 驗證 · 密碼復原
+│   ├── Passkey（Face ID / Touch ID / 指紋）
+│   ├── 會員編號 · 頭像 · 等級
+│   └── 授權管理（哪些服務可存取）
+│
+├── <b>BAILAN CLOUD</b> <span class="dim">雲端儲存 · 檔案管理</span>
+│   ├── 檔案上傳 / 下載 / 分享
+│   ├── 空間配額（依 tier）
+│   └── 版本紀錄
+│
+├── <b>BAILAN KNOW</b> <span class="dim">知識 · 資料 · 百科</span>
+│   ├── 個人筆記（私有）
+│   ├── 公開知識庫（協作）
+│   └── 全文檢索
+│
+├── <b>BAILAN TOOLS</b> <span class="dim">線上工具 · 數位服務</span>
+│   ├── 格式轉換（圖片 / 文件 / 音訊）
+│   ├── 開發者工具（JSON / Base64 / Hash）
+│   └── 免登入可用，登入解鎖批次
+│
+├── <b>BAILAN STORE</b> <span class="dim">虛擬商品 · 數位商城</span>
+│   ├── 授權碼 / 序號
+│   ├── 數位商品下載
+│   └── 訂單 · 發票 · 退款
+│
+└── <b>BAILAN AI</b> <span class="dim">AI 應用 · 智慧助手</span>
+    ├── 對話助手
+    ├── 文件摘要 / 翻譯
+    └── 工作流程自動化
+      </div>
+
+      <div class="grid grid-3" style="margin-top:16px;">
+        <div class="card">
+          <h3>命名邏輯</h3>
+          <p>統一「BAILAN + 功能英文單字」。全大寫、單字、不加中文副名。好處是跨語系一致、商標申請單純、網域規則統一（<span class="mono">cloud.bailan.xx</span>）。</p>
+        </div>
+        <div class="card">
+          <h3>上線順序邏輯</h3>
+          <p>先做「不需要大量內容」的工具型產品（TOOLS），再往「需要累積」的內容型（KNOW）與儲存型（CLOUD），最後才是需要金流與信任的 STORE 與 AI。</p>
+        </div>
+        <div class="card">
+          <h3>失敗退出機制</h3>
+          <p>任一產品線若 12 個月內未達留存門檻，不直接關閉，而是降級為「TOOLS 裡的一個功能」，保留使用者資料與品牌資產。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 五、使用條款 ========== -->
+  <section id="terms">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-eyebrow">05 · Terms</div>
+        <h2>官方使用條款核心條款草案</h2>
+        <p class="sec-desc">以下為草案，供內部討論與法務潤飾，非最終法律文件。</p>
+      </div>
+
+      <div class="legal">
+        <h4>第一條（適用範圍與定義）</h4>
+        <p>1.1 本條款適用於 BAILAN TECHNOLOGY GROUP（下稱「本集團」）所提供之全部數位服務，包括但不限於 BAILAN ID、BAILAN CLOUD、BAILAN KNOW、BAILAN TOOLS、BAILAN STORE 及 BAILAN AI（合稱「本服務」）。</p>
+        <p>1.2 「BAILAN ID」指本集團提供之中央帳號系統，為使用者存取本服務之唯一身份識別機制。</p>
+        <p>1.3 「使用者」指完成 BAILAN ID 註冊程序並經本集團確認之自然人。</p>
+
+        <h4>第二條（單一帳號原則）</h4>
+        <span class="hl">
+          2.1 使用者僅需註冊一次 BAILAN ID，即可使用本集團旗下全部服務，無須重複註冊。<br>
+          2.2 BAILAN ID 所載之會員身份、等級與權限，為使用者於各項服務中之唯一依據。<br>
+          2.3 各項服務得依其性質設定獨立之使用條件與付費資格，惟不得要求使用者另行建立獨立帳號。
+        </span>
+        <p>2.4 使用者不得就同一身份建立多重帳號以規避使用限制、取得不當優惠或影響其他使用者權益。</p>
+
+        <h4>第三條（帳號安全與認證方式）</h4>
+        <p>3.1 使用者得採用下列一種或多種方式完成身份驗證：電子郵件與密碼、Passkey（含裝置生物辨識）、第三方身份提供者。</p>
+        <p>3.2 使用 Passkey 時，生物辨識（Face ID、Touch ID、指紋）係由使用者裝置之系統元件於本機完成，本集團<strong>不會取得、傳輸或儲存</strong>使用者之臉部影像、指紋或其他生物特徵資料；本集團僅接收並驗證由裝置產生之公開金鑰簽章。</p>
+        <p>3.3 使用者應妥善保管其認證資料。以使用者認證資料完成之操作，推定為使用者本人所為。</p>
+        <p>3.4 使用者發現帳號遭未經授權使用時，應立即通知本集團。本集團得暫停該帳號之部分功能直至確認安全無虞。</p>
+
+        <h4>第四條（資料蒐集、利用與跨境傳輸）</h4>
+        <p>4.1 本集團於提供本服務之必要範圍內蒐集下列資料：帳號識別資料（電子郵件、暱稱、頭像）、會員編號、服務使用紀錄、裝置與登入紀錄。</p>
+        <p>4.2 使用者得隨時於會員中心查詢、更正、匯出或請求刪除其個人資料。刪除 BAILAN ID 將導致全部服務之存取權限一併終止。</p>
+        <p>4.3 本集團不得將使用者個人資料出售、出租或以其他方式提供予第三人作行銷用途。</p>
+
+        <h4>第五條（服務變更、暫停與終止）</h4>
+        <p>5.1 本集團得因營運需要新增、修改或終止個別服務。個別服務終止時，本集團應於合理期間前通知使用者，並提供資料匯出機制。</p>
+        <p>5.2 使用者違反本條款、法令或侵害他人權益時，本集團得視情節輕重採取警告、限制功能、暫停或終止帳號等措施。</p>
+        <p>5.3 個別服務終止不影響 BAILAN ID 之效力，使用者仍得繼續使用其他服務。</p>
+
+        <h4>第六條（付費服務與退款）</h4>
+        <p>6.1 部分服務採訂閱制或按用量計費，費率以各服務頁面公告為準。</p>
+        <p>6.2 除法律另有規定或服務頁面另有約定外，已使用之數位內容與已消耗之用量不予退款。</p>
+
+        <h4>第七條（智慧財產權）</h4>
+        <p>7.1 本服務之軟體、介面、商標、文案及相關內容之權利，均屬本集團或合法權利人所有。</p>
+        <p>7.2 使用者於本服務中產生之內容，其權利歸使用者所有；使用者授予本集團於提供服務所必要範圍內之儲存、傳輸與備份授權。</p>
+
+        <h4>第八條（責任限制）</h4>
+        <p>8.1 本服務依「現況」提供。本集團不保證服務完全不中斷或無錯誤，但將以合理商業努力維持可用性。</p>
+        <p>8.2 因不可抗力、第三方服務中斷、使用者裝置或網路問題所致之損害，本集團不負賠償責任。</p>
+
+        <h4>第九條（條款變更與準據法）</h4>
+        <p>9.1 本條款修改時，本集團將於官網公告並以電子郵件通知。重大變更應於生效日前三十日通知。</p>
+        <p>9.2 使用者於條款生效後繼續使用本服務，視為同意修改後之條款。</p>
+        <p>9.3 本條款之解釋與適用，依本集團註冊地法律，並以其管轄法院為第一審管轄法院。</p>
+
+        <p class="small" style="margin-top:22px;">草案版本 v1.0 · 2026-12 · 尚須經法律專業人員審閱。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="cta-band">
+        <h2>藍圖看完了，去試登入</h2>
+        <p>文件說得再好，不如實際註冊一次。BAILAN ID 已可用 Email、Passkey 與機器人驗證。</p>
+        <a class="btn btn-primary" href="./id/">前往 BAILAN ID</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <div class="logo"><img class="logo-img" src="./assets/logo-wide.png" alt="Bailan 擺爛科技"></div>
+        <p>BAILAN TECHNOLOGY GROUP<br>一個品牌，旗下多種數位產品，一個帳號通行所有服務。</p>
+      </div>
+      <div class="foot-cols">
+        <div class="foot-col">
+          <h5>本文件</h5>
+          <a href="#position">品牌定位</a>
+          <a href="#sso">SSO 架構</a>
+          <a href="#plan">落地規劃</a>
+          <a href="#terms">使用條款</a>
+        </div>
+        <div class="foot-col">
+          <h5>網站</h5>
+          <a href="./index.html">官網首頁</a>
+          <a href="./id/">BAILAN ID</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 BAILAN TECHNOLOGY GROUP</span>
+      <span class="mono">blueprint · v1.0.0</span>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var burger=document.getElementById('burger'),
+      drawer=document.getElementById('drawer'),
+      closeBtn=document.getElementById('drawerClose');
+  function open(){drawer.classList.add('open');burger.setAttribute('aria-expanded','true');document.body.style.overflow='hidden';}
+  function close(){drawer.classList.remove('open');burger.setAttribute('aria-expanded','false');document.body.style.overflow='';}
+  burger.addEventListener('click',open);
+  closeBtn.addEventListener('click',close);
+  drawer.querySelectorAll('a').forEach(function(a){a.addEventListener('click',close);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+  document.querySelectorAll('a[href^="#"]').forEach(function(a){
+    a.addEventListener('click',function(e){
+      var id=this.getAttribute('href');
+      if(id.length<2)return;
+      var el=document.querySelector(id);
+      if(!el)return;
+      e.preventDefault();
+      var top=el.getBoundingClientRect().top+window.pageYOffset-72;
+      window.scrollTo({top:top,behavior:'smooth'});
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#05070c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BAILAN">
+<meta name="description" content="BAILAN TECHNOLOGY GROUP 擺爛科技 — 一個品牌，旗下多種數位產品，一個帳號通行所有服務。">
+<title>BAILAN 擺爛科技 · 一個帳號，通行所有服務</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./assets/style.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"></div>
+
+<!-- ============ 導覽 ============ -->
+<header class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="./index.html" aria-label="BAILAN 擺爛科技 首頁">
+      <img class="logo-img" src="./assets/logo-wide.png" alt="Bailan 擺爛科技">
+    </a>
+    <nav class="nav-links" aria-label="主選單">
+      <a href="#ecosystem">生態系</a>
+      <a href="#id">BAILAN ID</a>
+      <a href="#matrix">產品矩陣</a>
+      <a href="#roadmap">路線圖</a>
+      <a href="./blueprint.html">藍圖文件</a>
+    </nav>
+    <a class="nav-cta" href="./id/">登入</a>
+    <button class="burger" id="burger" aria-label="開啟選單" aria-expanded="false" aria-controls="drawer">
+      <span></span>
+    </button>
+  </div>
+</header>
+
+<!-- ============ 手機選單 ============ -->
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="選單">
+  <button class="drawer-close" id="drawerClose" aria-label="關閉選單">✕</button>
+  <a href="#ecosystem">生態系</a>
+  <a href="#id">BAILAN ID</a>
+  <a href="#matrix">產品矩陣</a>
+  <a href="#roadmap">路線圖</a>
+  <a href="./blueprint.html">藍圖文件</a>
+  <a href="./id/" style="color:#a9c0ff;font-weight:800;">→ 登入 BAILAN ID</a>
+</div>
+
+<main>
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="wrap">
+      <span class="badge"><span class="dot"></span>BAILAN TECHNOLOGY GROUP · 第一階段建置中</span>
+      <h1>一個品牌，<br>旗下多種數位產品，<br><span class="grad">一個帳號通行所有服務。</span></h1>
+      <p class="lede">
+        擺爛科技不是一家網店，而是一個可以持續長出產品、服務與會員的科技生態系。
+        我們先做一件最難也最基本的事——<strong style="color:#cfe0ff">BAILAN ID</strong>：
+        註冊一次，Cloud、Know、Tools、Store、AI 全部沿用同一個身份。
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="./id/">建立 BAILAN ID</a>
+        <a class="btn btn-ghost" href="./blueprint.html">閱讀完整藍圖</a>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="stat-num">1</div><div class="stat-label">個帳號</div></div>
+        <div class="stat"><div class="stat-num">6</div><div class="stat-label">條產品線</div></div>
+        <div class="stat"><div class="stat-num">3</div><div class="stat-label">階段落地</div></div>
+        <div class="stat"><div class="stat-num">SSO</div><div class="stat-label">單一登入架構</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 生態系 ============ -->
+  <section id="ecosystem">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-eyebrow">Ecosystem</div>
+        <h2>我們賣的不是商品，是「一個入口」</h2>
+        <p class="sec-desc">
+          傳統網店的邏輯是「把東西賣出去」。生態系的邏輯是「讓使用者留下來」。
+          當使用者在 BAILAN CLOUD 存了檔案、在 BAILAN KNOW 寫了筆記、在 BAILAN STORE 買了授權，
+          他離開的成本就從「換一家買」變成「搬家」——這才是我們要建立的護城河。
+        </p>
+      </div>
+
+      <div class="grid grid-3">
+        <div class="card">
+          <div class="card-icon">🧬</div>
+          <h3>帳號是核心資產</h3>
+          <p>BAILAN ID 不是登入按鈕，是整個集團的使用者資料母體。所有產品只認得一個 user_id，會員等級、付費資格、使用權限全部掛在它身上。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🧩</div>
+          <h3>產品可插拔</h3>
+          <p>新服務上線不需要重做會員系統，只要接上 BAILAN ID 就能開門營業。新增一條產品線的成本，從「三個月」壓縮到「兩週」。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🔐</div>
+          <h3>身份與權限分離</h3>
+          <p>「你是誰」由 BAILAN ID 回答；「你能用什麼」由各產品自己決定。同一個帳號，在 CLOUD 是免費版、在 STORE 是付費會員，互不干擾。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BAILAN ID ============ -->
+  <section id="id">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-eyebrow">Core Infrastructure</div>
+        <h2>BAILAN ID：整個計畫的第一個核心產品</h2>
+        <p class="sec-desc">
+          它是集團的中央帳號系統（SSO）。背後只有三件事：<strong>一個資料庫、一套登入、一套權限</strong>。
+          技術上採用 OAuth 2.0 與 OpenID Connect 標準，不自己發明協議——因為自己發明的協議，最後都會變成技術債。
+        </p>
+      </div>
+
+      <div class="grid grid-3">
+        <div class="card">
+          <div class="card-icon">🗄️</div>
+          <h3>中央會員資料庫</h3>
+          <p>所有產品認得同一個使用者 ID。Email、暱稱、頭像、會員編號只存一份，改一次全站生效，不會出現「三個平台三種暱稱」。</p>
+          <span class="tag live">已實作</span>
+        </div>
+        <div class="card">
+          <div class="card-icon">🔑</div>
+          <h3>統一登入系統（SSO）</h3>
+          <p>登入一次，其他產品沿用登入狀態。使用 OIDC 的 ID Token 傳遞身份，各子網域用同一組 Session，不用反覆輸入密碼。</p>
+          <span class="tag live">已實作</span>
+        </div>
+        <div class="card">
+          <div class="card-icon">🛡️</div>
+          <h3>權限管理系統</h3>
+          <p>不同產品可獨立設定會員等級、付費資格與使用權限。用 <span class="mono">services</span> 欄位記錄開通狀態，新增子品牌不用改資料表。</p>
+          <span class="tag soon">第二階段</span>
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="margin-top:16px;">
+        <div class="card">
+          <div class="card-icon">😴</div>
+          <h3>為什麼叫「擺爛」？</h3>
+          <p>因為我們相信：好的科技應該讓人可以理直氣壯地擺爛。系統該做的事自己做完，人只負責決定「要不要」。這是品牌態度，也是產品驗收標準——任何功能如果讓人更累，就是做錯了。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🧾</div>
+          <h3>登入方式與安全基線</h3>
+          <p>Email + 密碼、Passkey（Face ID / Touch ID / 指紋）、機器人驗證三道防線。密碼永遠不是唯一選項，Passkey 也永遠不是唯一選項——兩者互為備援。</p>
+          <div class="pill-row">
+            <span class="pill">Email 驗證</span>
+            <span class="pill">Passkey / WebAuthn</span>
+            <span class="pill">Cloudflare Turnstile</span>
+            <span class="pill">RLS 資料隔離</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 產品矩陣 ============ -->
+  <section id="matrix">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-eyebrow">Product Matrix</div>
+        <h2>品牌架構：一個母品牌，六條產品線</h2>
+        <p class="sec-desc">母品牌負責信任，子品牌負責功能。使用者記得住「BAILAN」，就夠了。</p>
+      </div>
+
+      <div class="tree">
+<span class="root">BAILAN GROUP</span> <span class="dim">擺爛科技集團</span>
+│
+├── <b>BAILAN ID</b> <span class="dim">統一會員 · 登入 · 身份</span>
+│   ├── Email / 密碼登入
+│   ├── Passkey（Face ID / Touch ID / 指紋）
+│   └── 會員編號 · 頭像 · 等級
+│
+├── <b>BAILAN CLOUD</b> <span class="dim">雲端儲存 · 檔案管理</span>
+│   ├── 檔案上傳 / 下載
+│   └── 空間配額（依會員等級）
+│
+├── <b>BAILAN KNOW</b> <span class="dim">知識 · 資料 · 百科</span>
+│   ├── 個人筆記
+│   └── 公開知識庫
+│
+├── <b>BAILAN TOOLS</b> <span class="dim">線上工具 · 數位服務</span>
+│   ├── 圖片 / 文件轉換
+│   └── 開發者小工具
+│
+├── <b>BAILAN STORE</b> <span class="dim">虛擬商品 · 數位商城</span>
+│   ├── 授權碼 / 數位商品
+│   └── 訂單與發票
+│
+└── <b>BAILAN AI</b> <span class="dim">AI 應用 · 智慧助手</span>
+    ├── 對話助手
+    └── 工作流程自動化
+      </div>
+
+      <div class="table-wrap" style="margin-top:16px;">
+        <table>
+          <thead>
+            <tr><th>產品線</th><th>定位</th><th>與 BAILAN ID 的關係</th><th>階段</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>BAILAN ID</strong></td><td>中央帳號系統</td><td>本身即身份來源（IdP）</td><td>第一階段</td></tr>
+            <tr><td><strong>BAILAN CLOUD</strong></td><td>雲端儲存</td><td>以 user_id 隔離儲存空間</td><td>第二階段</td></tr>
+            <tr><td><strong>BAILAN KNOW</strong></td><td>知識庫</td><td>讀取會員等級決定配額</td><td>第二階段</td></tr>
+            <tr><td><strong>BAILAN TOOLS</strong></td><td>線上工具</td><td>免登入可用，登入後解鎖進階</td><td>第二階段</td></tr>
+            <tr><td><strong>BAILAN STORE</strong></td><td>數位商城</td><td>訂單掛在 user_id 上</td><td>第二階段</td></tr>
+            <tr><td><strong>BAILAN AI</strong></td><td>AI 助手</td><td>依 tier 決定模型與額度</td><td>第三階段</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 路線圖 ============ -->
+  <section id="roadmap">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-eyebrow">Roadmap</div>
+        <h2>三階段落地路線</h2>
+        <p class="sec-desc">不要一次做六個產品。先讓一個帳號真的能登入，其他才有意義。</p>
+      </div>
+
+      <div class="timeline">
+        <div class="tl-item done">
+          <div class="tl-phase">PHASE 1 · 0–6 個月</div>
+          <h4>建立品牌與 BAILAN ID</h4>
+          <p>目標：官網上線、會員系統可註冊可登入、品牌識別統一。</p>
+          <ul class="tl-list">
+            <li>官網 + 品牌識別（本頁）</li>
+            <li>BAILAN ID 註冊 / 登入 / 登出</li>
+            <li>Email 驗證、Passkey 註冊、機器人驗證</li>
+            <li>會員資料表 + RLS 資料隔離</li>
+            <li>使用條款與隱私政策</li>
+          </ul>
+        </div>
+        <div class="tl-item">
+          <div class="tl-phase">PHASE 2 · 6–18 個月</div>
+          <h4>推出 3–5 個獨立服務</h4>
+          <p>目標：每個服務都是獨立網域或路徑，但全部共用 BAILAN ID。</p>
+          <ul class="tl-list">
+            <li>先做 CLOUD 與 TOOLS（技術門檻低、使用頻率高）</li>
+            <li>導入 OIDC，讓子服務用標準協議取得身份</li>
+            <li>建立權限矩陣：免費 / 專業 / 團隊</li>
+            <li>會員中心：一頁看到所有已開通服務</li>
+          </ul>
+        </div>
+        <div class="tl-item">
+          <div class="tl-phase">PHASE 3 · 18 個月以後</div>
+          <h4>公司化與集團化</h4>
+          <p>目標：成立正式公司，拓展產品線，建立子公司架構。</p>
+          <ul class="tl-list">
+            <li>成立公司，處理法律、合約、收款</li>
+            <li>BAILAN AI 上線，接入計費</li>
+            <li>子公司獨立帳務，共用集團身份</li>
+            <li>企業版 SSO（SAML / SCIM）</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CTA ============ -->
+  <section>
+    <div class="wrap">
+      <div class="cta-band">
+        <h2>先註冊，再談其他</h2>
+        <p>BAILAN ID 現在就能用。建好之後，你會在會員中心看到六條產品線的開通狀態。</p>
+        <a class="btn btn-primary" href="./id/">建立我的 BAILAN ID</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <div class="logo"><img class="logo-img" src="./assets/logo-wide.png" alt="Bailan 擺爛科技"></div>
+        <p>BAILAN TECHNOLOGY GROUP<br>一個品牌，旗下多種數位產品，一個帳號通行所有服務。</p>
+      </div>
+      <div class="foot-cols">
+        <div class="foot-col">
+          <h5>產品</h5>
+          <a href="./id/">BAILAN ID</a>
+          <a href="#matrix">BAILAN CLOUD</a>
+          <a href="#matrix">BAILAN KNOW</a>
+          <a href="#matrix">BAILAN TOOLS</a>
+        </div>
+        <div class="foot-col">
+          <h5>文件</h5>
+          <a href="./blueprint.html">品牌與技術藍圖</a>
+          <a href="./blueprint.html#terms">使用條款</a>
+          <a href="#roadmap">發展路線圖</a>
+        </div>
+        <div class="foot-col">
+          <h5>帳號</h5>
+          <a href="./id/">登入</a>
+          <a href="./id/#register">註冊</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 BAILAN TECHNOLOGY GROUP</span>
+      <span class="mono">bl · v1.0.0</span>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var burger=document.getElementById('burger'),
+      drawer=document.getElementById('drawer'),
+      closeBtn=document.getElementById('drawerClose');
+
+  function open(){drawer.classList.add('open');burger.setAttribute('aria-expanded','true');document.body.style.overflow='hidden';}
+  function close(){drawer.classList.remove('open');burger.setAttribute('aria-expanded','false');document.body.style.overflow='';}
+
+  burger.addEventListener('click',open);
+  closeBtn.addEventListener('click',close);
+  drawer.querySelectorAll('a').forEach(function(a){a.addEventListener('click',close);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+
+  // 平滑捲動（含 sticky 導覽偏移）
+  document.querySelectorAll('a[href^="#"]').forEach(function(a){
+    a.addEventListener('click',function(e){
+      var id=this.getAttribute('href');
+      if(id.length<2)return;
+      var el=document.querySelector(id);
+      if(!el)return;
+      e.preventDefault();
+      var top=el.getBoundingClientRect().top+window.pageYOffset-72;
+      window.scrollTo({top:top,behavior:'smooth'});
+    });
+  });
+})();
+</script>
+</body>
+</html>

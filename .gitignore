@@ -1,0 +1,7 @@
+# 本機環境檔（不要 commit 任何含 secret 的檔案）
+.env
+.env.local
+*.local
+.DS_Store
+node_modules/
+supabase/.temp/
