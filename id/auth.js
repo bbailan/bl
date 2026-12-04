@@ -81,6 +81,61 @@
   }
 
   /* ------------------------------------------------------------
+     0.5 登入後回到來源頁
+     ------------------------------------------------------------
+     使用者在主畫面點「登入」時，主畫面會帶 ?next=<網址> 過來。
+     這裡讀出並記住，登入成功後自動跳回去；
+     如果沒有 next（例如直接開啟 id/），就留在這頁顯示會員資料。
+     */
+  var RETURN_KEY = 'bailan.id.return';
+
+  function readReturnUrl() {
+    /* 1. 網址參數 ?next= */
+    try {
+      var m = /[?&]next=([^&]+)/.exec(location.search || '');
+      if (m) {
+        var raw = decodeURIComponent(m[1]);
+        if (isSafeReturn(raw)) {
+          try { sessionStorage.setItem(RETURN_KEY, raw); } catch (e) {}
+          return raw;
+        }
+      }
+    } catch (e) {}
+    /* 2. sessionStorage（防止重新整理後遺失） */
+    try {
+      var s = sessionStorage.getItem(RETURN_KEY);
+      if (s && isSafeReturn(s)) return s;
+    } catch (e) {}
+    return '';
+  }
+
+  /* 只允許同源或絕對路徑，避免 open redirect */
+  function isSafeReturn(u) {
+    if (!u) return false;
+    if (u.charAt(0) === '/') return u.charAt(1) !== '/';
+    if (/^https?:\/\//i.test(u)) {
+      try { return new URL(u).origin === location.origin; }
+      catch (e) { return false; }
+    }
+    return false;
+  }
+
+  function clearReturnUrl() {
+    try { sessionStorage.removeItem(RETURN_KEY); } catch (e) {}
+  }
+
+  /** 登入成功後跳回來源頁（延遲讓 toast 有時間顯示） */
+  function goBackAfterLogin(delay) {
+    var target = readReturnUrl();
+    if (!target) return;
+    clearReturnUrl();
+    setTimeout(function () {
+      try { location.replace(target); }
+      catch (e) { location.href = target; }
+    }, delay == null ? 650 : delay);
+  }
+
+  /* ------------------------------------------------------------
      1. 資料層（抽象層：換後端只改這裡）
      ------------------------------------------------------------ */
   var CACHE_KEY = 'bailan.id.cache.v1';
@@ -121,7 +176,14 @@
       var self = this;
       return this.loadSupabaseLib().then(function () {
         client = window.supabase.createClient(SUPA.url, SUPA.publishableKey, {
-          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true,
+            /* 全站共用同一個 storageKey，
+               這樣在 id/ 登入後，app/ 與各產品線子站立刻讀到同一份 session。 */
+            storageKey: 'bailan.supabase.auth'
+          }
         });
         self.mode = 'cloud';
         return self.restoreSession();
@@ -701,6 +763,7 @@
     renderServices();
     renderPasskeys();
     updateSyncBar();
+    updateBackHub();
   }
 
   function showGuest() {
@@ -709,6 +772,15 @@
     $('btnLogout').classList.add('hidden');
     $('btnClearCache').classList.add('hidden');
     $('topRight').textContent = T('id.brand');
+    updateBackHub();
+  }
+
+  /* 有來源頁時，顯示「回到主畫面」按鈕 */
+  function updateBackHub() {
+    var btn = $('btnBackHub');
+    if (!btn) return;
+    var has = !!readReturnUrl();
+    btn.classList.toggle('hidden', !has);
   }
 
   function renderProfile() {
@@ -896,6 +968,8 @@
             setMsg(msg, 'ok', T('id.regSuccess'));
             showMember();
             toast(T('id.toastRegOk'), 'ok');
+            /* 註冊完成也要跳回來源頁 */
+            goBackAfterLogin(700);
           });
         }
         // 需要 email 驗證
@@ -955,6 +1029,8 @@
           setMsg(msg, 'ok', T('id.msgLoginOk'));
           showMember();
           toast(T('id.loginSuccess'), 'ok');
+          /* 從主畫面來的 → 自動跳回主畫面 */
+          goBackAfterLogin(700);
         });
       });
     }).catch(function (err) {
@@ -1008,7 +1084,11 @@
           return store.syncAfterLogin(
             u || res.user || { id: res.user_id, email: res.email || email }
           );
-        }).then(function () { showMember(); })
+        }).then(function () {
+          showMember();
+          /* Passkey 登入成功也要跳回來源頁 */
+          goBackAfterLogin(700);
+        })
           .catch(function (err) {
             // 換 session 失敗時仍讓使用者看到已驗證狀態，但明確提示
             console.warn('[BAILAN] Passkey session 交換失敗：', err);
@@ -1218,6 +1298,20 @@
       location.href = '../index.html';
     });
 
+    // 回到來源頁（主畫面 / 產品子站）
+    var btnHub = $('btnBackHub');
+    if (btnHub) {
+      btnHub.addEventListener('click', function () {
+        var target = readReturnUrl();
+        if (target) {
+          clearReturnUrl();
+          location.replace(target);
+        } else {
+          location.href = '../app/';
+        }
+      });
+    }
+
     // 重新整理
     $('btnRefresh').addEventListener('click', function () { location.reload(); });
 
@@ -1240,6 +1334,10 @@
   function start() {
     bind();
 
+    /* 先記住「登入完要回哪裡」，
+       這樣即使使用者重新整理頁面，next 參數也不會遺失。 */
+    readReturnUrl();
+
     // Passkey 支援偵測
     if (pk.supported()) {
       $('pkBadge').hidden = false;
@@ -1260,7 +1358,12 @@
             return store.syncAfterLogin(sess.user).then(function () {
               showMember();
               return store.loadPasskeys();
-            }).then(function () { renderPasskeys(); });
+            }).then(function () {
+              renderPasskeys();
+              /* 已經有登入狀態 + 有來源頁 → 直接送回來源頁，
+                 不用讓使用者再按一次。 */
+              if (readReturnUrl()) goBackAfterLogin(500);
+            });
           }
           showGuest();
         }).catch(function () { showGuest(); });

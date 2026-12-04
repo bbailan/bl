@@ -1,0 +1,124 @@
+/* =========================================================
+   BAILAN · App Shell 視口修正（共用）
+   ---------------------------------------------------------
+   解決三個問題：
+   1. iOS Safari 雙擊縮放 / 捏合縮放 → 頁面整體放大，看起來像網頁
+   2. 地址欄收合讓 100vh 改變 → 內容上下跳動（框架偏移）
+   3. 加入主畫面後從 Safari 切換 → 狀態列高度改變，版面位移
+
+   做法：
+   · html/body 用 dvh（動態視口高度）而非 vh
+   · 主體容器固定高度 + 內部捲動，地址欄收合時不重排
+   · 禁用 touch 縮放與文字選取（App 內互動不需要）
+   · safe-area 變數集中定義，並在 App 模式（standalone）下修正頂列
+
+   使用方式：在 <head> 之後、頁面專屬 CSS 之前引入
+     <link rel="stylesheet" href=".../assets/app-viewport.css">
+   ========================================================= */
+
+:root{
+  /* 動態視口高度：地址欄收合時會即時更新，不會跳動 */
+  --vh: 100vh;
+  --vvh: 100vh;
+  --vmin: 100vh;
+
+  /* iOS 15+ 支援 dvh/svh/lvh */
+  --vh-d: 100vh;
+  --vh-s: 100vh;
+  --vh-l: 100vh;
+}
+@supports (height: 100dvh){
+  :root{
+    --vh: 100dvh;
+    --vh-d: 100dvh;
+    --vh-s: 100svh;
+    --vh-l: 100lvh;
+  }
+}
+
+/* ---- 基礎：禁止縮放 ---- */
+html{
+  height:100%;
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+  /* 避免 iOS 旋轉/縮放時重新排版 */
+  -webkit-tap-highlight-color:transparent;
+}
+
+body{
+  margin:0;
+  min-height:var(--vh);
+  height:var(--vh);
+  /* App 內不需要選取文字（會拖出選取把手，看起來像網頁） */
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+  /* 關閉雙擊縮放 + 捏合縮放 */
+  touch-action:manipulation;
+  /* 禁止橡皮筋捲動造成的白邊 */
+  overscroll-behavior-y:none;
+  overscroll-behavior-x:none;
+}
+
+/* ---- 允許選取的輸入元素 ---- */
+input,
+textarea,
+select,
+[contenteditable="true"],
+.allow-select{
+  -webkit-user-select:text;
+  user-select:text;
+  -webkit-touch-callout:default;
+  touch-action:auto;
+}
+
+/* ---- 輸入框在 iOS 會自動放大（字號 < 16px） ---- */
+input,
+textarea,
+select{
+  font-size:16px;
+}
+
+/* ---- App 模式（已加入主畫面）：修正狀態列留白 ----
+   standalone 時瀏覽器 UI 不存在，但 iOS 仍會給一個「頂部安全區」。
+   這裡讓頁面自己處理，不依賴瀏覽器的 chrome。 */
+@media (display-mode: standalone){
+  html{
+    /* App 模式下強制不允許頁面被縮小 */
+    height:100%;
+  }
+  body{
+    min-height:100%;
+    height:100%;
+  }
+}
+
+/* ---- 固定式頁面（App 殼）----
+   把捲動交給內部容器，地址欄收合時外框完全不動。 */
+.app-fixed{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:var(--vh);
+  overflow:hidden;
+}
+.app-fixed > .app-scroll{
+  position:absolute;
+  inset:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+  padding-bottom:calc(var(--tabbar-h, 60px) + env(safe-area-inset-bottom, 0px) + 8px);
+}
+
+/* ---- 隱藏捲動條（桌面看起來更乾淨，App 模式不會有白色軌道） ---- */
+@media (display-mode: standalone){
+  ::-webkit-scrollbar{width:0;height:0}
+  *{scrollbar-width:none}
+}
+
+/* ---- 避免 iOS Safari 橡皮筋效果露出頁面底色 ---- */
+html,body{
+  background-color:#07080d;
+}

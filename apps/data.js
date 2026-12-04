@@ -38,7 +38,14 @@
     if (!readyPromise) {
       readyPromise = loadSdk().then(function (sdk) {
         client = sdk.createClient(SUPA.url, SUPA.publishableKey, {
-          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true,
+            /* 與 id/auth.js、app/app.js 共用同一個 storageKey，
+               登入狀態才能跨站即時同步。 */
+            storageKey: 'bailan.supabase.auth'
+          },
         });
         return client;
       });

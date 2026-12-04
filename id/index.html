@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#05070c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -14,6 +14,7 @@
 <link rel="icon" href="../assets/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link rel="stylesheet" href="../assets/i18n.css">
+<link rel="stylesheet" href="../assets/app-viewport.css">
 <link rel="stylesheet" href="./auth.css">
 </head>
 <body>
@@ -235,6 +236,9 @@
 <footer class="toolbar">
   <div class="toolbar-inner">
     <button class="tool-btn" id="btnBackHome" type="button" data-i18n="id.backHome">← 回官網</button>
+    <button class="tool-btn hidden" id="btnBackHub" type="button">
+      <span class="lang lang-zh">← 回主畫面</span><span class="lang lang-en">← Back to Hub</span>
+    </button>
     <button class="tool-btn hidden" id="btnLogout" type="button" data-i18n="id.logout">登出</button>
     <button class="tool-btn danger hidden" id="btnClearCache" type="button" data-i18n="id.clearCache">清除本機資料</button>
     <button class="tool-btn" id="btnRefresh" type="button" data-i18n="id.refresh">重新整理</button>

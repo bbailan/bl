@@ -188,7 +188,7 @@
       root.setProperty('--accent-soft',
         'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',.16)');
 
-      document.title = app.name + ' · BAILAN';
+      document.title = loc(app.name) + ' · BAILAN';
 
       renderHero();
       renderFeatures();
@@ -287,5 +287,25 @@
     }
   }
 
+  /* ---------------------------------------------------------
+     登入連結帶 returnUrl
+     ---------------------------------------------------------
+     讓 id/ 頁面知道「登入完要回來」，
+     否則使用者登入後會停在 id/ 頁面，產品子站看起來像沒登入。
+     ---------------------------------------------------------
+     */
+  function loginHref() {
+    var back = location.pathname + location.search + location.hash;
+    return '../../id/?next=' + encodeURIComponent(back);
+  }
+
+  function initLoginLinks() {
+    var links = document.querySelectorAll('a[href="../../id/"], a[href="../../id/index.html"]');
+    for (var i = 0; i < links.length; i++) {
+      links[i].setAttribute('href', loginHref());
+    }
+  }
+
+  initLoginLinks();
   initLangWatch();
 })();

@@ -152,7 +152,11 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" });
 
-  const route = new URL(req.url).pathname.replace(/^\/passkey\/?/, "").replace(/\/+$/, "");
+  // 路徑前綴：/passkey-login（原本誤寫成 /passkey，會被 /passkey-login 吃掉不到）
+  const route = new URL(req.url).pathname
+    .replace(/^\/passkey-login\/?/, "")
+    .replace(/^\/passkey\/?/, "")
+    .replace(/\/+$/, "");
   let body: any;
   try {
     body = await req.json();

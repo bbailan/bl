@@ -31,7 +31,8 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" });
 
-  // 路徑路由：/captcha/verify
+  // 路徑路由：/captcha-verify/verify
+  // 同時相容舊名 /captcha/verify
   const path = new URL(req.url).pathname.replace(/\/+$/, "");
   if (!path.endsWith("/verify")) return json(404, { error: "not_found", path });
 

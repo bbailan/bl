@@ -21,6 +21,12 @@
   var $ = function (id) { return document.getElementById(id); };
   var CFG = window.BAILAN_CONFIG || {};
 
+  /* Supabase 設定：id/config.js 裡的結構是 CFG.supabase.{url,publishableKey}。
+     舊版這裡讀 CFG.supabaseUrl / CFG.anonKey → 永遠拿不到值，
+     導致主畫面從來沒有真的連上後端，登入狀態也不會同步。 */
+  var SUPA = (CFG.supabase && CFG.supabase.url && CFG.supabase.publishableKey)
+    ? CFG.supabase : null;
+
   var TABS = ['apps', 'tools', 'account', 'more'];
 
   var state = {
@@ -109,10 +115,21 @@
   /* ---------------------------------------------------------
      2. 分頁路由
      --------------------------------------------------------- */
+  /* 捲動容器是 .stage，不是 window */
+  function scrollTop(smooth) {
+    var stage = $('stage');
+    if (stage) {
+      if (smooth && stage.scrollTo) stage.scrollTo({ top: 0, behavior: 'smooth' });
+      else stage.scrollTop = 0;
+      return;
+    }
+    window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+  }
+
   function showTab(tab, force) {
     if (TABS.indexOf(tab) === -1) tab = 'apps';
     if (state.tab === tab && !force) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      scrollTop(true);
       return;
     }
     state.tab = tab;
@@ -148,7 +165,7 @@
         history.replaceState(null, '', hash);
       }
     }
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    scrollTop(false);
   }
 
   function updateTitle(tab) {
@@ -283,8 +300,9 @@
 
   function matches(a, q) {
     if (!q) return true;
-    var parts = [a.name, a.key, a.category];
-    ['tagline', 'desc'].forEach(function (k) {
+    /* name 現在是 {zh,en} 物件，要把兩種語言都納入搜尋範圍 */
+    var parts = [a.key, a.category];
+    ['name', 'shortName', 'tagline', 'desc'].forEach(function (k) {
       var v = a[k];
       if (v && typeof v === 'object') parts = parts.concat([v.zh, v.en]);
       else if (v) parts.push(v);
@@ -296,10 +314,17 @@
     var lock = a.requiresLogin && !state.user
       ? '<span class="app-lock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>'
       : '';
+    /* 主標：中文短名（身份 / 雲端 / 知識…）
+       副標：完整品牌名（BAILAN ID…）
+       這樣中文介面不會滿版英文，但品牌識別仍然保留。 */
+    var short = loc(a.shortName || a.name);
+    var full = loc(a.fullName || a.name);
+    var sub = (short && full && short !== full)
+      ? '<span class="app-full">' + esc(full) + '</span>' : '';
     return '<a class="app-cell' + (a.requiresLogin && !state.user ? ' locked' : '') + '" href="' +
       esc(appHref(a)) + '">' +
       '<span class="app-ic-wrap">' + iconBox(a, 'app-ic') + lock + '</span>' +
-      '<span class="app-name">' + esc(a.name) + '</span>' +
+      '<span class="app-name">' + esc(short) + '</span>' + sub +
     '</a>';
   }
 
@@ -366,15 +391,20 @@
     var fBox = $('featured');
     if (fBox) {
       fBox.innerHTML = feat.map(function (a) {
+        /* 精選行：主標 = 短名（身份 / 雲端…），副標 = 說明 */
+        var short = loc(a.shortName || a.name);
+        var full = loc(a.fullName || a.name);
+        var sub = (short && full && short !== full)
+          ? '<span class="ft-full">' + esc(full) + '</span>' : '';
         return '<a class="ft" href="' + esc(appHref(a)) + '">' +
           iconBox(a, 'ft-ic') +
-          '<span class="ft-name">' + esc(a.name) + '</span>' +
+          '<span class="ft-name">' + esc(short) + '</span>' + sub +
           '<span class="ft-sub">' + esc(loc(a.tagline)) + '</span>' +
         '</a>';
       }).join('');
     }
     var fNote = $('featNote');
-    if (fNote) fNote.textContent = isEn() ? 'BAILAN products' : 'BAILAN 自家產品';
+    if (fNote) fNote.textContent = isEn() ? 'Our products' : '自家產品';
 
     // 分類列
     renderCats();
@@ -436,7 +466,7 @@
     box.innerHTML = tools.map(function (a) {
       return '<a class="tool-card" href="' + esc(appHref(a)) + '" style="' + accentVars(a) + '">' +
         '<span class="tool-ic">' + iconHtml(a) + '</span>' +
-        '<span class="tool-txt"><b>' + esc(a.name) + '</b>' +
+        '<span class="tool-txt"><b>' + esc(loc(a.shortName || a.name)) + '</b>' +
         '<i>' + esc(loc(a.tagline)) + '</i></span>' +
         '<span class="tool-go"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>' +
       '</a>';
@@ -500,7 +530,7 @@
           entList.innerHTML = list.map(function (a) {
             return '<a class="lnk" href="' + esc(appHref(a)) + '" style="' + accentVars(a) + '">' +
               '<span class="lnk-ic" style="color:' + (a.accent || '#5b8cff') + '">' + iconHtml(a) + '</span>' +
-              '<span class="lnk-txt"><b>' + esc(a.name) + '</b>' +
+              '<span class="lnk-txt"><b>' + esc(loc(a.shortName || a.name)) + '</b>' +
               '<i>' + esc(loc(a.tagline)) + '</i></span>' +
               '<span class="lnk-go"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>' +
             '</a>';
@@ -516,10 +546,11 @@
       if (tr) tr.hidden = true;
       if (entSection) entSection.hidden = true;
       if (actions) {
-        actions.innerHTML = '<a class="pill-btn primary" href="../id/" style="display:block;text-align:center;text-decoration:none;padding:13px 20px;font-size:14px;">' +
+        actions.innerHTML = '<a class="pill-btn primary" href="' + esc(loginHref()) + '" style="display:block;text-align:center;text-decoration:none;padding:13px 20px;font-size:14px;">' +
           '<span class="lang lang-zh">登入 BAILAN ID</span><span class="lang lang-en">Sign in to BAILAN ID</span></a>';
       }
     }
+    initLoginLinks();
   }
 
   function loadScript(src) {
@@ -545,15 +576,25 @@
   }
 
   function initSupabase() {
-    if (!CFG.supabaseUrl || !CFG.anonKey) {
+    if (!SUPA) {
       console.warn('[BAILAN APP] 未設定 Supabase，改用離線模式');
       renderAccount();
+      renderApps();
       return Promise.resolve(null);
     }
     return loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js')
       .then(function () {
         if (!window.supabase || !window.supabase.createClient) return null;
-        var client = window.supabase.createClient(CFG.supabaseUrl, CFG.anonKey);
+        /* ⚠️ storageKey 必須與 id/auth.js 相同，
+           否則兩邊各自存一份 session，登入狀態不會同步。 */
+        var client = window.supabase.createClient(SUPA.url, SUPA.publishableKey, {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true,
+            storageKey: 'bailan.supabase.auth'
+          }
+        });
         window.__BL_CLIENT = client;
         return client.auth.getSession().then(function (res) {
           if (res && res.data && res.data.session) {
@@ -583,6 +624,7 @@
       .catch(function (e) {
         console.warn('[BAILAN APP] Supabase 載入失敗（離線模式）：', e);
         renderAccount();
+        renderApps();
       });
   }
 
@@ -602,15 +644,50 @@
   }
 
   /* ---------------------------------------------------------
+     6.5 登入連結帶 returnUrl
+     ---------------------------------------------------------
+     讓 id/ 頁面知道「登入完要回來」，
+     否則使用者登入後會停在 id/ 頁面，主畫面看起來像沒登入。
+     ---------------------------------------------------------
+     */
+  function loginHref() {
+    /* 帶上目前頁面（含 hash tab），登入後可以回到同一個分頁 */
+    var back = location.pathname + location.search + location.hash;
+    return '../id/?next=' + encodeURIComponent(back);
+  }
+
+  function initLoginLinks() {
+    /* 靜態 HTML 裡的登入連結 */
+    var links = document.querySelectorAll('a[href="../id/"], a[href="../id/index.html"]');
+    for (var i = 0; i < links.length; i++) {
+      links[i].setAttribute('href', loginHref());
+    }
+    /* 動態產生的（renderAccount 裡的按鈕） */
+    var actions = $('accActions');
+    if (actions) {
+      var dyn = actions.querySelectorAll('a[href^="../id/"]');
+      for (var j = 0; j < dyn.length; j++) {
+        dyn[j].setAttribute('href', loginHref());
+      }
+    }
+  }
+
+  /* ---------------------------------------------------------
      7. 其他
      --------------------------------------------------------- */
   function initScrollShadow() {
     var bar = $('topbar');
     if (!bar) return;
     var onScroll = function () {
-      if (window.pageYOffset > 4) bar.classList.add('scrolled');
+      /* 捲動容器是 .stage（不是 window），
+         所以要監聽它自己的捲動事件。 */
+      var stage = $('stage');
+      var y = stage ? stage.scrollTop : (window.pageYOffset || 0);
+      if (y > 4) bar.classList.add('scrolled');
       else bar.classList.remove('scrolled');
     };
+    var stage = $('stage');
+    if (stage) stage.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
   }
@@ -669,6 +746,7 @@
     initLogout();
     initLangWatch();
     initScrollShadow();
+    initLoginLinks();
     injectStaticIcons();
     renderAccount();
 

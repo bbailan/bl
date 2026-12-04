@@ -47,7 +47,10 @@
   "apps": [
     {
       "key": "id",
-      "name": "BAILAN ID",
+      "name": {
+        "zh": "BAILAN ID",
+        "en": "BAILAN ID"
+      },
       "icon": "id",
       "url": "../id/",
       "tagline": {
@@ -79,11 +82,22 @@
         }
       ],
       "requiresLogin": false,
-      "accent": "#4c7dff"
+      "accent": "#4c7dff",
+      "shortName": {
+        "zh": "身份",
+        "en": "Identity"
+      },
+      "fullName": {
+        "zh": "BAILAN ID",
+        "en": "BAILAN ID"
+      }
     },
     {
       "key": "cloud",
-      "name": "BAILAN CLOUD",
+      "name": {
+        "zh": "BAILAN CLOUD",
+        "en": "BAILAN CLOUD"
+      },
       "icon": "cloud",
       "url": "../apps/cloud/",
       "tagline": {
@@ -124,11 +138,22 @@
       "note": {
         "zh": "已含檔案工作區（登入後自動切換）",
         "en": "Includes the file workspace (switches in after sign-in)"
+      },
+      "shortName": {
+        "zh": "雲端",
+        "en": "Cloud"
+      },
+      "fullName": {
+        "zh": "BAILAN CLOUD",
+        "en": "BAILAN CLOUD"
       }
     },
     {
       "key": "know",
-      "name": "BAILAN KNOW",
+      "name": {
+        "zh": "BAILAN KNOW",
+        "en": "BAILAN KNOW"
+      },
       "icon": "know",
       "url": "../apps/know/",
       "tagline": {
@@ -160,11 +185,22 @@
         }
       ],
       "requiresLogin": true,
-      "accent": "#a78bfa"
+      "accent": "#a78bfa",
+      "shortName": {
+        "zh": "知識",
+        "en": "Knowledge"
+      },
+      "fullName": {
+        "zh": "BAILAN KNOW",
+        "en": "BAILAN KNOW"
+      }
     },
     {
       "key": "tools",
-      "name": "BAILAN TOOLS",
+      "name": {
+        "zh": "BAILAN TOOLS",
+        "en": "BAILAN TOOLS"
+      },
       "icon": "tools",
       "url": "../apps/tools/",
       "tagline": {
@@ -196,11 +232,22 @@
         }
       ],
       "requiresLogin": false,
-      "accent": "#34d399"
+      "accent": "#34d399",
+      "shortName": {
+        "zh": "工具",
+        "en": "Tools"
+      },
+      "fullName": {
+        "zh": "BAILAN TOOLS",
+        "en": "BAILAN TOOLS"
+      }
     },
     {
       "key": "store",
-      "name": "BAILAN STORE",
+      "name": {
+        "zh": "BAILAN STORE",
+        "en": "BAILAN STORE"
+      },
       "icon": "store",
       "url": "../apps/store/",
       "tagline": {
@@ -232,11 +279,22 @@
         }
       ],
       "requiresLogin": true,
-      "accent": "#fbbf24"
+      "accent": "#fbbf24",
+      "shortName": {
+        "zh": "商城",
+        "en": "Store"
+      },
+      "fullName": {
+        "zh": "BAILAN STORE",
+        "en": "BAILAN STORE"
+      }
     },
     {
       "key": "ai",
-      "name": "BAILAN AI",
+      "name": {
+        "zh": "BAILAN AI",
+        "en": "BAILAN AI"
+      },
       "icon": "ai",
       "url": "../apps/ai/",
       "tagline": {
@@ -268,7 +326,15 @@
         }
       ],
       "requiresLogin": true,
-      "accent": "#f472b6"
+      "accent": "#f472b6",
+      "shortName": {
+        "zh": "智慧",
+        "en": "AI"
+      },
+      "fullName": {
+        "zh": "BAILAN AI",
+        "en": "BAILAN AI"
+      }
     }
   ],
   "quickLinks": [

@@ -84,6 +84,24 @@ body{
 }
 
 /* =========================================================
+   App 殼：固定高度 + 內部捲動
+   ---------------------------------------------------------
+   為什麼要這樣做：
+   iOS Safari 的地址欄會在捲動時收合／展開，100vh 跟著改變，
+   導致整個版面上下跳動（使用者說的「框架偏移」）。
+   解法：外框鎖死不動，只有內容區捲動，捲動交給 .stage-scroll。
+   ========================================================= */
+.app-shell{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:var(--vh,100dvh);
+  overflow:hidden;
+  /* 避免 iOS 橡皮筋效果露出底色 */
+  background:var(--bg);
+}
+
+/* =========================================================
    背景層
    ========================================================= */
 .bg-aurora{
@@ -106,7 +124,8 @@ body{
    頂列
    ========================================================= */
 .topbar{
-  position:sticky;top:0;z-index:80;
+  position:fixed;top:0;left:0;right:0;z-index:80;
+  height:calc(var(--topbar-h) + var(--safe-t));
   padding-top:var(--safe-t);
   background:rgba(7,8,13,.72);
   backdrop-filter:saturate(190%) blur(28px);
@@ -259,12 +278,22 @@ body{
 
 /* =========================================================
    主體 / 分頁
+   ---------------------------------------------------------
+   .stage 是唯一的捲動容器：頂列與底部 tab bar 完全不動，
+   地址欄收合時不會有任何位移。
    ========================================================= */
 .stage{
-  position:relative;z-index:1;
-  max-width:var(--maxw);margin:0 auto;
-  /* 底部固定 tab bar 的高度 + 安全區，確保最後一排內容不被遮住 */
-  padding-bottom:calc(var(--tabbar-h) + var(--safe-b) + 8px);
+  position:absolute;
+  top:calc(var(--topbar-h) + var(--safe-t));
+  left:0;right:0;
+  bottom:calc(var(--tabbar-h) + var(--safe-b));
+  z-index:1;
+  overflow-y:auto;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+  /* 內容區底色，避免捲動時透出背景層 */
+  background:transparent;
 }
 .page{
   animation:pageIn .36s var(--ease-out) both;
@@ -275,6 +304,8 @@ body{
 }
 .page-inner{
   padding:18px 16px 32px;
+  max-width:var(--maxw);
+  margin:0 auto;
 }
 
 @media (prefers-reduced-motion:reduce){
@@ -358,10 +389,19 @@ body{
 }
 .ft-ic .ic-emoji{font-size:34px;line-height:1}
 .ft-name{
-  font-size:12px;font-weight:700;
+  font-size:12.5px;font-weight:700;
   text-align:center;line-height:1.3;
   max-width:96px;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+/* 副標：完整品牌名 */
+.ft-full{
+  font-size:9px;font-weight:600;
+  color:var(--text-3);
+  text-align:center;line-height:1.2;
+  max-width:96px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  margin-top:-4px;
 }
 .ft-sub{
   font-size:10.5px;color:var(--text-3);text-align:center;line-height:1.3;
@@ -461,12 +501,21 @@ body{
 .app-ic .ic-emoji{font-size:28px;line-height:1}
 
 .app-name{
-  font-size:11.5px;font-weight:600;
-  text-align:center;line-height:1.32;
+  font-size:13px;font-weight:700;
+  text-align:center;line-height:1.3;
   max-width:100%;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
   overflow:hidden;
   word-break:break-word;
+}
+/* 副標：完整品牌名（BAILAN ID…） */
+.app-full{
+  font-size:9.5px;font-weight:600;
+  color:var(--text-3);
+  text-align:center;line-height:1.25;
+  max-width:100%;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  margin-top:1px;
 }
 .app-cell.locked .app-ic{opacity:.5}
 .app-lock{
