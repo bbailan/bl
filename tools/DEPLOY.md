@@ -2,6 +2,9 @@
 
 > 狀態：**官網與 Web App 已上線**（<https://bbailan.github.io/bl/app/>）
 > 會員系統（004）資料表**已建好**；剩下 005 產品線資料表 + 4 個 Edge Function。
+>
+> ⚠️ 這兩步需要你的 Supabase 管理權限，我無法代勞（沒有 access token）。
+> 照下面「方式 A」做，大約 5 分鐘。
 
 ---
 
@@ -12,8 +15,7 @@
 | GitHub Pages（官網 + Web App） | ✅ 已上線 | `https://bbailan.github.io/bl/` · `https://bbailan.github.io/bl/app/` |
 | `profiles` / `passkeys` / `login_events` / `passkey_challenges` | ✅ 已建 | 004 執行過 |
 | `cloud_files` / `know_notes` / `store_products` / `store_orders` / `ai_conversations` / `ai_messages` | ❌ 未建 | **需執行 005** |
-| `passkey` Edge Function | ✅ 已部署 | 回應 `unknown_route`（正常，代表活著） |
-| `passkey-login` / `captcha-verify` / `apps-api` | ❌ 未部署 | **需部署** |
+| `passkey` / `passkey-login` / `captcha-verify` / `apps-api` | ❌ 全部未部署 | **需部署 4 個** |
 
 **所以：CLOUD / KNOW / STORE / AI 現在還沒有後端。** 會員登入（Email 密碼）可用，
 但 Passkey、CLOUD 存檔、AI 對話都會失敗。
@@ -51,9 +53,15 @@ export SUPABASE_ANON_KEY=貼上anon金鑰                     # ← 選填
 
 ## 方式 B · 手動（不跑腳本）
 
-### B-1 · 執行 SQL
+### B-1 · 執行 SQL（一次搞定）
 
-Dashboard → **SQL Editor** → New query → 依序貼上並執行：
+Dashboard → **SQL Editor** → New query → 貼上 → Run
+
+**合併版（推薦，一次貼上）：**
+<https://raw.githubusercontent.com/bbailan/bl/main/sql/ALL_in_one.sql>
+（= `004_bootstrap.sql` + `005_apps.sql` 串接，可重複執行）
+
+或分開依序執行：
 
 1. <https://raw.githubusercontent.com/bbailan/bl/main/sql/004_bootstrap.sql>（已執行過，可重跑）
 2. <https://raw.githubusercontent.com/bbailan/bl/main/sql/005_apps.sql>
