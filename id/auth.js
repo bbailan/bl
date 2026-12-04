@@ -981,6 +981,9 @@
     if (/User already registered/i.test(msg)) return '此 Email 已經註冊過了，請直接登入。';
     if (/Password should be/i.test(msg)) return '密碼強度不足，請至少 8 個字元。';
     if (/Email not confirmed/i.test(msg)) return '請先完成 Email 驗證。';
+    if (/over_email_send_rate_limit|email rate limit exceeded/i.test(msg))
+      return '驗證信寄送已達上限（Supabase 免費方案每小時約 2~4 封）。請等 1 小時，或到 Supabase → Authentication → Providers → Email 關閉「Confirm email」後再試。';
+    if (/over_request_rate_limit/i.test(msg)) return '請求過於頻繁，請等 1~2 分鐘再試。';
     if (/rate limit|too many/i.test(msg)) return '嘗試次數過多，請稍後再試。';
     if (/CLOUD_MISSING/.test(msg)) return '尚未串接雲端後端，目前為本機模式。';
     if (/NotAllowedError/.test(msg)) return '已取消或未在時限內完成驗證。';
