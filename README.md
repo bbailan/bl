@@ -57,8 +57,8 @@ bl/
 | 官網、藍圖文件 | ✅ 可看 | — |
 | 登入頁 UI、Turnstile 元件 | ✅ 可看可用 | — |
 | Email 密碼註冊/登入 | ⚠️ 會打 Supabase，但表還沒建 | 執行 `sql/004_bootstrap.sql` |
-| 機器人驗證「後端」驗證 | ⚠️ 降級為前端驗證並顯示警告 | 部署 `captcha-verify` |
-| Passkey 登入 | ⚠️ 介面可觸發，簽章未驗證 | 部署 `passkey-login` |
+| 機器人驗證「後端」驗證 | ✅ 已部署，缺 secret 時明確報錯 | 設定 `TURNSTILE_SECRET_KEY` |
+| Passkey 登入 | ✅ 已部署並通過端到端測試 | 已完成 |
 
 未接資料表時，App 會自動降級並在畫面上明確標示，不會假裝成功。
 
@@ -98,20 +98,49 @@ supabase: {
 
 ### 步驟 4：部署 Edge Function（機器人驗證 + Passkey）
 
+> **目前狀態：已部署完成。** 專案 `uvrtwknwoodgvywvztgv` 上 `captcha`（v3）與 `passkey`（v7）皆為 `ACTIVE`。
+
+函式名稱刻意對齊前端呼叫路徑（`captcha/verify`、`passkey/login/challenge` 等），因此 slug 是 `captcha` 與 `passkey`，**不是** `captcha-verify` / `passkey-login`。
+
 ```bash
 supabase login
-supabase link --project-ref YOUR_PROJECT_REF
+supabase link --project-ref uvrtwknwoodgvywvztgv
 
 # secret 只放在後端，永遠不要寫進本倉庫
 supabase secrets set TURNSTILE_SECRET_KEY=你的_TURNSTILE_SECRET
-supabase secrets set CAPTCHA_ALLOWED_HOSTNAMES=USERNAME.github.io
-supabase secrets set WEBAUTHN_RP_ID=USERNAME.github.io
-supabase secrets set WEBAUTHN_ORIGINS=https://USERNAME.github.io
-supabase secrets set WEBAUTHN_RP_NAME=BAILAN ID
+supabase secrets set CAPTCHA_ALLOWED_HOSTNAMES=bbailan.github.io
+supabase secrets set WEBAUTHN_RP_ID=bbailan.github.io
+supabase secrets set WEBAUTHN_ORIGINS=https://bbailan.github.io
+supabase secrets set WEBAUTHN_RP_NAME="BAILAN ID"
 
-supabase functions deploy captcha-verify
-supabase functions deploy passkey-login
+supabase functions deploy captcha --no-verify-jwt
+supabase functions deploy passkey --no-verify-jwt
 ```
+
+`verify_jwt` 必須關閉，因為未登入使用者也要能呼叫 `captcha/verify` 與 `passkey/login/*`。
+
+#### 函式路由一覽
+
+| 函式 | 路由 | 說明 |
+|---|---|---|
+| `captcha` | `POST /captcha/verify` | 驗證 Turnstile / reCAPTCHA token |
+| `passkey` | `POST /passkey/register/challenge` | 需登入，回傳註冊 challenge |
+| `passkey` | `POST /passkey/register/verify` | 驗證 attestation 並儲存公鑰 |
+| `passkey` | `POST /passkey/login/challenge` | 回傳登入 challenge + allowCredentials |
+| `passkey` | `POST /passkey/login/verify` | 驗簽，成功回傳 `token_hash` |
+
+前端拿到 `token_hash` 後用 `supabase.auth.verifyOtp({ type: 'magiclink', token_hash })` 換 session。
+
+#### 還缺的一步
+
+`captcha` 目前會回 `{"error":"secret_not_configured"}`，因為尚未設定 `TURNSTILE_SECRET_KEY`。到 <https://dash.cloudflare.com> → Turnstile → 建立 site → 取得 secret 後：
+
+```bash
+supabase secrets set TURNSTILE_SECRET_KEY=0x4AAAAAAA...
+supabase secrets set CAPTCHA_ALLOWED_HOSTNAMES=bbailan.github.io
+```
+
+同時把 sitekey 填到 `id/config.js` 的 `captcha.turnstileSiteKey`，並把 `provider` 從 `none` 改成 `turnstile`。
 
 ## 安全紅線
 
